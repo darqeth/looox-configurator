@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
 import { zetOpBesteldViaGroothandel } from '@/lib/actions/admin-orders'
 import { groothandelWaarschuwingen } from '@/lib/groothandel-order'
 import { foutTekst } from '@/lib/fout-tekst'
@@ -21,6 +22,7 @@ export default function GroothandelBestelDialog({ config, projectOpen, onCancel,
   onKlaar: () => void
 }) {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [referentie, setReferentie] = useState('')
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
@@ -39,6 +41,8 @@ export default function GroothandelBestelDialog({ config, projectOpen, onCancel,
         toast(result.aantalRegels > 1
           ? `${result.orderNumber} aangemaakt voor ${dealer}, ${result.aantalRegels} regels.`
           : `${result.orderNumber} aangemaakt voor ${dealer}.`, 'success')
+        // De lijsten van de dealer staan in de cache; anders blijft de configuratie daar als open staan
+        for (const key of ['configurations', 'orders', 'sidebar', 'dashboard']) queryClient.invalidateQueries({ queryKey: [key] })
         router.refresh()
         onKlaar()
       } catch (e) {

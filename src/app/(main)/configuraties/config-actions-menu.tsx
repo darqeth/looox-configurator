@@ -37,6 +37,8 @@ export default function ConfigActionsMenu({ configId, configName, canDownload, c
     } catch (e) {
       console.error(e)
       toast(foutTekst(e, 'Project openen mislukt. Probeer het opnieuw.'))
+      // Vaak is de regel intussen besteld of verwijderd; haal de lijst opnieuw op
+      queryClient.invalidateQueries({ queryKey: ['configurations'] })
       setProjectBezig(false)
     }
   }

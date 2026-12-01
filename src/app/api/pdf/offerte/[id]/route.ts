@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { renderToBuffer } from '@react-pdf/renderer'
 import type { DocumentProps } from '@react-pdf/renderer'
 import React from 'react'
@@ -18,8 +19,13 @@ export async function GET(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return new NextResponse('Unauthorized', { status: 401 })
 
-  // Fetch configuration — RLS regelt toegang (eigen configs + bedrijfscollega's)
-  const { data: config, error } = await supabase
+  // Beheerders van LoooX (admin en tussenbeheerder) mogen de offerte van elke klant
+  // ophalen. RLS geeft een tussenbeheerder alleen zijn eigen bedrijf, vandaar voor hen
+  // de service-role client. Voor alle anderen regelt RLS de toegang.
+  const staff = await isAdminOrSubAdmin(supabase, user.id)
+  const db = staff ? createAdminClient() : supabase
+
+  const { data: config, error } = await db
     .from('configurations')
     .select('id, user_id, name, article_number, width, height, total_price, selected_options, created_at')
     .eq('id', id)
@@ -30,16 +36,16 @@ export async function GET(
   // Afzender op de offerte: normaal wie downloadt. Downloadt LoooX (admin) de offerte
   // van een dealer, dan horen de gegevens van die dealer erop.
   const eigenaarId = (config as { user_id?: string }).user_id
-  const vanDealer = !!eigenaarId && eigenaarId !== user.id && await isAdminOrSubAdmin(supabase, user.id)
+  const vanDealer = !!eigenaarId && eigenaarId !== user.id && staff
   const dealerId = vanDealer ? eigenaarId : user.id
-  const { data: profile } = await supabase
+  const { data: profile } = await db
     .from('profiles')
     .select('full_name, company, phone, address, shipping_address, email')
     .eq('id', dealerId)
     .single()
 
   // Aangevinkt sfeerbeeld voor deze configuratie (besluit V3, exclusief)
-  const { data: viz } = await supabase
+  const { data: viz } = await db
     .from('visualisations')
     .select('image_path')
     .eq('configuration_id', id)

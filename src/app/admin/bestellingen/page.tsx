@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminOrSubAdmin } from '@/lib/company-utils'
 import { redirect } from 'next/navigation'
 import { AdminBestellingenList, type AdminOrder } from './admin-bestellingen-list'
@@ -23,7 +24,9 @@ export default async function AdminBestellingenPage() {
   if (!user) redirect('/login')
   if (!await isAdminOrSubAdmin(supabase, user.id)) redirect('/dashboard')
 
-  const { data: orders } = await supabase
+  // Service-role client: een tussenbeheerder ziet via RLS alleen zijn eigen bedrijf,
+  // hier horen alle bestellingen te staan. Toegang is hierboven gecontroleerd.
+  const { data: orders } = await createAdminClient()
     .from('orders')
     .select(`
       id,

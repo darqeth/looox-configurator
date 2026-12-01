@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminOrSubAdmin } from '@/lib/company-utils'
 import { redirect } from 'next/navigation'
 import ConfigDetailModal from './config-detail-modal'
@@ -21,8 +22,11 @@ export default async function AdminConfiguratiePage({
   const { status, q, page: pageParam } = await searchParams
   const currentPage = Math.max(1, parseInt(pageParam ?? '1', 10))
 
-  // Haal alle configuraties op behalve die van de ingelogde admin
-  let query = supabase
+  // Alle configuraties behalve die van de ingelogde beheerder. Via de service-role
+  // client: RLS laat een tussenbeheerder alleen zijn eigen bedrijf zien, terwijl
+  // hij hier juist bij alle klanten moet kunnen meekijken. De toegang is hierboven
+  // al gecontroleerd.
+  let query = createAdminClient()
     .from('configurations')
     .select(`
       id, name, article_number, total_price, status, created_at, updated_at,

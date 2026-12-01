@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  isPrijsOpAanvraag,
   ShapeSlug,
   GlasKleur,
   LightType,
@@ -325,12 +326,12 @@ export default function StepSamenvatting({
       <div className="bg-lx-panel-bg rounded-xl px-4 py-3 space-y-1.5">
         <div className="flex items-center justify-between">
           <span className="text-[12.5px] text-lx-text-secondary">Eenheidsprijs Bruto ex. BTW</span>
-          {shape === 'op-aanvraag'
+          {isPrijsOpAanvraag(shape)
             ? <span className="text-[17px] font-bold text-lx-cta">Op offerte</span>
             : <span className="text-[17px] font-bold text-lx-cta">€{unitPrice.toLocaleString('nl-NL')}</span>
           }
         </div>
-        {shape !== 'op-aanvraag' && quantity > 1 && (
+        {!isPrijsOpAanvraag(shape) && quantity > 1 && (
           <div className="flex items-center justify-between pt-1.5 border-t border-lx-divider">
             <span className="text-[12.5px] text-lx-text-secondary">Totaal {quantity}× Bruto ex. BTW</span>
             <span className="text-[14px] font-bold text-lx-text-primary">€{(unitPrice * quantity).toLocaleString('nl-NL')}</span>

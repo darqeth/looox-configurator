@@ -1,5 +1,5 @@
 import { Resend } from 'resend'
-import { formatOrganicSize } from '@/lib/configurator-config'
+import { formatOrganicSize, isPrijsOpAanvraag } from '@/lib/configurator-config'
 
 let _resend: Resend | null = null
 function getResend() {
@@ -18,6 +18,7 @@ const SHAPE_LABELS: Record<string, string> = {
   organic: 'Organic',
   'op-aanvraag': 'Op aanvraag',
   elips: 'Ellips',
+  'danish-oval': 'Danish Oval',
 }
 
 const GLAS_LABELS: Record<string, string> = {
@@ -36,7 +37,7 @@ export function formatDimensions(
 ) {
   if (shape === 'rond' && diameter) return `⌀${diameter} cm`
   if (shape === 'organic' && organicSizeKey) return formatOrganicSize(organicSizeKey)
-  if (shape === 'op-aanvraag') return width && height ? `B ${width} × H ${height} cm` : 'Op aanvraag'
+  if (isPrijsOpAanvraag(shape)) return width && height ? `B ${width} × H ${height} cm` : 'Op aanvraag'
   if (width && height) return `B ${width} × H ${height} cm`
   return '—'
 }
@@ -146,7 +147,7 @@ export type OrderEmailDetails = {
 
 /** Offerteaanvraag in plaats van bestelling: spiegel op aanvraag of meubel op aanvraag */
 function isOfferteAanvraag(d: OrderEmailDetails): boolean {
-  return d.shape === 'op-aanvraag' || d.meubel?.opAanvraag === true
+  return isPrijsOpAanvraag(d.shape) || d.meubel?.opAanvraag === true
 }
 
 function buildOrderRows(d: OrderEmailDetails) {
@@ -184,7 +185,7 @@ function buildOrderRows(d: OrderEmailDetails) {
     d.directLight ? row('Directe verlichting', d.directLight) : '',
     d.indirectLight ? row('Indirecte verlichting', d.indirectLight) : '',
     row('Aantal', `${d.quantity}×`),
-    d.shape === 'op-aanvraag'
+    isPrijsOpAanvraag(d.shape)
       ? `<tr style="border-top:1px solid #ececec;">
           <td style="font-size:14px;font-weight:700;padding:10px 0 0;padding-right:16px;">Prijs</td>
           <td style="font-size:14px;font-weight:700;text-align:right;padding-top:10px;">Op offerte</td>

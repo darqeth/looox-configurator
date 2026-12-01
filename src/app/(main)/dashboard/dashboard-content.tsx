@@ -12,7 +12,7 @@ import { useMagInkoop } from '@/components/inkoop-oog'
 import type { ConfigPreview } from '@/app/(main)/configurator/nieuw/price-panel'
 import type { ShapeSlug } from '@/lib/configurator-config'
 import type { GlasKleur } from '@/lib/configurator-config'
-import { formatOrganicSize } from '@/lib/configurator-config'
+import { formatOrganicSize, isPrijsOpAanvraag } from '@/lib/configurator-config'
 import type { DashboardData } from '@/lib/queries/fetch-dashboard'
 import { productIcoon } from '@/lib/product-icoon'
 
@@ -183,7 +183,7 @@ export function DashboardContent({ data }: { data: DashboardData }) {
                 // deze vlag rekent de bestelmodal er ten onrechte dealerkorting overheen.
                 const isProjectspiegel = shape === 'projectspiegel'
                 const projectspiegelStuks = isProjectspiegel ? (opts?.quantity as number | undefined) : undefined
-                const shapeLabelMap: Record<string, string> = { rechthoek: 'Rechthoek', rond: 'Rond', organic: 'Organic', 'op-aanvraag': 'Op aanvraag', 'rounded-rect': 'Afgerond', ovaal: 'Ovaal', elips: 'Ellips', arc: 'Boog' }
+                const shapeLabelMap: Record<string, string> = { rechthoek: 'Rechthoek', rond: 'Rond', organic: 'Organic', 'op-aanvraag': 'Op aanvraag', 'rounded-rect': 'Afgerond', ovaal: 'Ovaal', elips: 'Ellips', 'danish-oval': 'Danish Oval', arc: 'Boog' }
                 const ShapeIcon = () => <img src={productIcoon(opts)} width="15" height="15" alt="" />
                 return (
                   <div key={config.id} className="flex items-center gap-3 px-5 py-3 hover:bg-lx-panel-bg transition-colors group">
@@ -199,7 +199,7 @@ export function DashboardContent({ data }: { data: DashboardData }) {
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <span className="text-[13px] font-semibold text-lx-text-primary">
-                        {shape === 'op-aanvraag' || meubel?.opAanvraag ? 'Op offerte' : `€${Number(config.total_price).toLocaleString('nl-NL', { minimumFractionDigits: 0 })}`}
+                        {isPrijsOpAanvraag(shape) || meubel?.opAanvraag ? 'Op offerte' : `€${Number(config.total_price).toLocaleString('nl-NL', { minimumFractionDigits: 0 })}`}
                       </span>
                       {config.status === 'ordered' ? (
                         <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-green-50 text-green-700 border border-green-200 whitespace-nowrap">Besteld</span>
@@ -208,7 +208,7 @@ export function DashboardContent({ data }: { data: DashboardData }) {
                           <Link href={`/configurator/${config.id}`} title="Bewerken" className="w-7 h-7 rounded-lg hover:bg-lx-divider flex items-center justify-center text-lx-text-secondary hover:text-lx-text-primary transition-colors">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
                           </Link>
-                          {shape !== 'op-aanvraag' && canOrder && (
+                          {!isPrijsOpAanvraag(shape) && canOrder && (
                             <OrderButton meubel={meubel} projectId={config.project_id} configId={config.id} configName={config.name ?? 'Naamloze configuratie'} metaSummary={`${(meubel ? meubel.model.naam : shapeLabelMap[shape] ?? shape)}${dimensionLabel ? ` · ${dimensionLabel}` : ''}`} price={Number(config.total_price)} korting={korting} isProjectspiegel={isProjectspiegel} projectspiegelStuks={projectspiegelStuks} configPreview={configPreview} initialQuantity={savedQuantity} initialMmsQuantity={Number(opts?.mmsQuantity) || 0} mmsUnitPrice={opts?.mmsUnitPrice as number | undefined} />
                           )}
                         </>

@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom'
 import GroothandelBestelDialog from './groothandel-bestel-dialog'
 import DeleteButton from '@/app/(main)/configuraties/delete-button'
 import {
+  isPrijsOpAanvraag,
   SHAPES,
   formatOrganicSize,
   formatKraangat,
@@ -95,7 +96,7 @@ export default function ConfigDetailModal({ config, projectOpen = 0, onClose }: 
     ? calcMeubelNettoCents(meubelPrijsInput(meubel))
     : null
   // Geen prijs: spiegel op aanvraag of meubel groter dan standaard
-  const geenPrijs = shape === 'op-aanvraag' || meubel?.opAanvraag === true
+  const geenPrijs = isPrijsOpAanvraag(shape) || meubel?.opAanvraag === true
   const diameter = opts.diameter as number | undefined
   const organicKey = opts.organicSizeKey
   const extras = (opts.extras ?? [])

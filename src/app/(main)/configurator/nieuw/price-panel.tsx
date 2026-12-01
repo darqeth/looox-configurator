@@ -3,6 +3,7 @@
 import { MijnInkoop } from '@/components/inkoop-oog'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  isPrijsOpAanvraag,
   ShapeSlug,
   GlasKleur,
   SHAPES,
@@ -32,6 +33,7 @@ import {
   glasKostenForShape,
 } from '@/lib/configurator-config'
 import { LightConfig } from './step-verlichting'
+import { danishOvalPath } from '@/lib/danish-oval'
 
 // Glaskleur → SVG appearance
 const GLASS_APPEARANCE: Record<string, { fill: string; fillOpacity: number; stroke: string; glansOpacity: number }> = {
@@ -449,6 +451,83 @@ export const MirrorPreview = memo(function MirrorPreview({ shape, width, height,
         )}
         <line x1={x+w*0.25} y1={y+h*0.15} x2={x+w*0.55} y2={y+h*0.65}
           stroke="white" strokeWidth="8" opacity={glass.glansOpacity} strokeLinecap="round" />
+      </svg>
+    )
+  }
+
+  if (shape === 'danish-oval') {
+    // Bolle zijden en ronde hoeken; contour volgens het model (zie danish-oval.ts)
+    const ratio = Math.min(available / width, available / height)
+    const w = width * ratio
+    const h = height * ratio
+    const x = (CANVAS - w) / 2
+    const y = (CANVAS - h) / 2
+    const contour = danishOvalPath(x, y, w, h)
+
+    const bandH = Math.max(3, Math.round(2 * ratio))
+    const offX = Math.round(10 * ratio)
+    const offY = Math.round(6 * ratio)
+    const offR = Math.round(5 * ratio)
+    const rondomPad = danishOvalPath(x + offR + bandH / 2, y + offR + bandH / 2, Math.max(1, w - 2 * offR - bandH), Math.max(1, h - 2 * offR - bandH))
+
+    const dirTop    = ['boven', 'boven-beneden'].includes(directPosition)
+    const dirBottom = ['boven-beneden', 'onder'].includes(directPosition)
+    const dirZij    = directPosition === 'links-rechts'
+    const indTop    = ['boven', 'boven-beneden'].includes(indirectPosition)
+    const indBottom = ['boven-beneden', 'onder'].includes(indirectPosition)
+    const indZij    = indirectPosition === 'links-rechts'
+    const baan = (bx: number, by: number, bw: number, bh: number, key: string) => (
+      <g key={key} clipPath="url(#do-clip)">
+        <rect x={bx} y={by} width={bw} height={bh} rx="1" fill="white" opacity="0.55" />
+        <rect x={bx} y={by} width={bw} height={bh} rx="1" fill="white" opacity="0.2" filter="url(#band-glow-do)" />
+      </g>
+    )
+
+    return (
+      <svg width={size} height={size} viewBox={`0 0 ${CANVAS} ${CANVAS}`}>
+        <defs>
+          <filter id="wall-glow-do" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="7" result="blur" />
+            <feComposite in="blur" in2="SourceGraphic" operator="over" />
+          </filter>
+          <filter id="band-glow-do" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2" />
+          </filter>
+          <clipPath id="do-clip"><path d={contour} /></clipPath>
+          <mask id="outside-mask-do">
+            <rect x="0" y="0" width={CANVAS} height={CANVAS} fill="white" />
+            <path d={contour} fill="black" />
+          </mask>
+        </defs>
+        <g mask="url(#outside-mask-do)">
+          {indirectPosition === 'rondom' ? (
+            <path d={contour} fill="none" stroke="#FEF3C7" strokeWidth="16" opacity="0.85" filter="url(#wall-glow-do)" />
+          ) : (
+            <>
+              {indTop    && <rect x={x + w * 0.12} y={y - 12} width={w * 0.76} height={14} rx="2" fill="#FEF3C7" opacity="0.9" filter="url(#wall-glow-do)" />}
+              {indBottom && <rect x={x + w * 0.12} y={y + h - 2} width={w * 0.76} height={14} rx="2" fill="#FEF3C7" opacity="0.9" filter="url(#wall-glow-do)" />}
+              {indZij    && <rect x={x - 12} y={y + h * 0.12} width={14} height={h * 0.76} rx="2" fill="#FEF3C7" opacity="0.9" filter="url(#wall-glow-do)" />}
+              {indZij    && <rect x={x + w - 2} y={y + h * 0.12} width={14} height={h * 0.76} rx="2" fill="#FEF3C7" opacity="0.9" filter="url(#wall-glow-do)" />}
+            </>
+          )}
+        </g>
+        <path d={contour} fill={glass.fill} opacity={glass.fillOpacity} />
+        <path d={contour} fill="none" stroke={glass.stroke} strokeWidth="1.5" />
+        {directPosition === 'rondom' ? (
+          <>
+            <path d={rondomPad} fill="none" stroke="white" strokeWidth={bandH} opacity="0.55" />
+            <path d={rondomPad} fill="none" stroke="white" strokeWidth={bandH} opacity="0.2" filter="url(#band-glow-do)" />
+          </>
+        ) : (
+          <>
+            {dirTop    && baan(x + offX, y + offY, w - 2 * offX, bandH, 'b')}
+            {dirBottom && baan(x + offX, y + h - bandH - offY, w - 2 * offX, bandH, 'o')}
+            {dirZij    && baan(x + offY, y + offX, bandH, h - 2 * offX, 'l')}
+            {dirZij    && baan(x + w - bandH - offY, y + offX, bandH, h - 2 * offX, 'r')}
+          </>
+        )}
+        <line x1={x + w * 0.25} y1={y + h * 0.12} x2={x + w * 0.5} y2={y + h * 0.58}
+          stroke="white" strokeWidth="9" opacity={glass.glansOpacity} strokeLinecap="round" />
       </svg>
     )
   }
@@ -903,11 +982,11 @@ export default function PricePanel({
     return Math.abs(rest) <= lineItems.length ? rest : 0
   }
 
-  if (shape === 'rechthoek' || shape === 'rounded-rect' || shape === 'ovaal' || shape === 'arc' || shape === 'elips') {
+  if (shape === 'rechthoek' || shape === 'rounded-rect' || shape === 'ovaal' || shape === 'arc' || shape === 'elips' || shape === 'danish-oval') {
     // Glaskosten (Elips: eigen €/m² placeholder via glasKostenForShape)
     const glasKosten = glasKostenForShape(shape, width, height, glasKleur)
     const glasNaam = GLAS_KLEUREN.find(g => g.id === glasKleur)?.name ?? 'Helder'
-    const shapePrefix = shape === 'rounded-rect' ? 'Afgerond' : shape === 'ovaal' ? 'Ovaal' : shape === 'arc' ? 'Boog' : shape === 'elips' ? 'Ellips' : 'Glas'
+    const shapePrefix = shape === 'rounded-rect' ? 'Afgerond' : shape === 'ovaal' ? 'Ovaal' : shape === 'arc' ? 'Boog' : shape === 'elips' ? 'Ellips' : shape === 'danish-oval' ? 'Danish Oval' : 'Glas'
     lineItems.push({ label: `${shapePrefix} ${width}×${height} cm · ${glasNaam}`, price: Math.round(glasKosten) + 105 })
 
     if (directLight.position !== 'geen' && directLight.type) {
@@ -1028,7 +1107,7 @@ export default function PricePanel({
   }
 
   const kraangatPrice = calcKraangatPrice({ shape, width, height, diameter, selectedOptions, optionSubChoices })
-  if (kraangatPrice > 0 && shape !== 'op-aanvraag') {
+  if (kraangatPrice > 0 && !isPrijsOpAanvraag(shape)) {
     lineItems.push({ label: `Kraangat boring · ${getKraangatAantal(optionSubChoices)}×`, price: kraangatPrice })
   }
 
@@ -1084,11 +1163,11 @@ export default function PricePanel({
 
       {/* Prijs kaart */}
       <div className="bg-white rounded-2xl shadow-sm border border-black/8 p-5 space-y-4">
-        {shape === 'op-aanvraag' ? (
+        {isPrijsOpAanvraag(shape) ? (
           <div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-lx-text-secondary mb-1">Prijs</p>
             <p className="text-[22px] font-bold text-lx-cta">Op offerte</p>
-            <p className="text-[11px] text-lx-text-secondary mt-1 leading-snug">Prijs wordt bepaald op basis van uw tekening en gewenste specificaties.</p>
+            <p className="text-[11px] text-lx-text-secondary mt-1 leading-snug">{shape === 'danish-oval' ? 'De prijs van de Danish Oval volgt na beoordeling door LoooX. Je vraagt een offerte aan.' : 'Prijs wordt bepaald op basis van uw tekening en gewenste specificaties.'}</p>
           </div>
         ) : (
           <>

@@ -1,3 +1,4 @@
+import { isPrijsOpAanvraag } from '@/lib/configurator-config'
 import { formatDimensions, formatExtras, formatGlas, formatLight, formatShape, type ConfigOptions } from '@/lib/pdf/helpers'
 import { leesMeubel, meubelSamenvatting, tekenInvoer, type TekenInvoer } from '@/lib/meubel-opslag'
 import { productIcoon } from '@/lib/product-icoon'
@@ -111,7 +112,7 @@ export function projectRegel(c: ProjectConfigRij): ProjectRegel {
   }
 
   // Maatwerk spiegel: total_price is bruto per stuk
-  const opAanvraag = shape === 'op-aanvraag'
+  const opAanvraag = isPrijsOpAanvraag(shape)
   const stuk = opAanvraag ? 0 : cents(c.total_price)
   return {
     id: c.id, soort: 'maatwerk', titel: `Spiegel ${formatShape(shape).toLowerCase()}`, omschrijving, details,

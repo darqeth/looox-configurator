@@ -4,7 +4,7 @@ import { useEffect, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { leesMeubel, meubelExtraPrijs } from '@/lib/meubel-opslag'
 import { formatPct, getMeubelOrderOpbouw, indelingLabel, indelingTekst, kleurLabel, meubelAfmeting, meubelOptiesTekst, waskomTekst, SOLID_KLEUR_LABEL } from '@/lib/meubel-config'
-import { formatOrganicSize } from '@/lib/configurator-config'
+import { formatOrganicSize, isPrijsOpAanvraag } from '@/lib/configurator-config'
 import { formatEuro } from '@/lib/mms'
 import { leesViaGroothandel } from '@/lib/groothandel-order'
 import { GroothandelBadge } from '@/components/project-badge'
@@ -15,7 +15,7 @@ import type { AdminOrder } from './admin-configuraties-list'
 
 const SHAPE_LABELS: Record<string, string> = {
   rechthoek: 'Rechthoek', rond: 'Rond', organic: 'Organic', 'op-aanvraag': 'Op aanvraag',
-  'rounded-rect': 'Afgerond', ovaal: 'Ovaal', elips: 'Ellips', arc: 'Boog',
+  'rounded-rect': 'Afgerond', ovaal: 'Ovaal', elips: 'Ellips', 'danish-oval': 'Danish Oval', arc: 'Boog',
   projectspiegel: 'Projectspiegel', sol: 'Sol', luna: 'Luna', meubel: 'Meubel',
 }
 
@@ -45,7 +45,7 @@ export default function OrderDetailModal({ order, statusLabel, onClose }: {
   const opts = (order.config?.selected_options ?? {}) as Record<string, unknown>
   const shape = (opts.shape as string | undefined) ?? 'rechthoek'
   const meubel = leesMeubel(opts)
-  const isOfferte = shape === 'op-aanvraag' || meubel?.opAanvraag === true
+  const isOfferte = isPrijsOpAanvraag(shape) || meubel?.opAanvraag === true
   const datum = new Date(order.created_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })
 
   let afmeting = '—'

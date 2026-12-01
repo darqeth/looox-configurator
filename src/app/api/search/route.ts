@@ -8,6 +8,7 @@ const SHAPE_LABELS: Record<string, string> = {
   'rounded-rect': 'Afgerond',
   ovaal: 'Ovaal',
   elips: 'Ellips',
+  'danish-oval': 'Danish Oval',
   arc: 'Boog',
   'op-aanvraag': 'Op aanvraag',
   meubel: 'Meubel',

@@ -8,7 +8,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import { ShapeSlug, GlasKleur, RECHTHOEK_CONSTRAINTS, calcTotalPrice, EXTRA_OPTIONS, LightType, computeSolMainPiece, computeLunaMainPiece, solLunaExceedsMax, solDiameterTeKlein, SOL_MIN_DIAMETER, KRAANGAT_OPTIE_ID, KRAANGAT_DIAMETER_KEY, isValidKraangatDiameter } from '@/lib/configurator-config'
+import { ShapeSlug, GlasKleur, RECHTHOEK_CONSTRAINTS, calcTotalPrice, EXTRA_OPTIONS, LightType, computeSolMainPiece, computeLunaMainPiece, solLunaExceedsMax, solDiameterTeKlein, SOL_MIN_DIAMETER, KRAANGAT_OPTIE_ID, KRAANGAT_DIAMETER_KEY, isValidKraangatDiameter, isPrijsOpAanvraag, danishOvalRondomTeKlein } from '@/lib/configurator-config'
 import ShapePicker from './shape-picker'
 import { ModeSelector } from './mode-selector'
 import { AIIntake } from './ai-intake'
@@ -98,7 +98,7 @@ const MobilePriceBar = memo(function MobilePriceBar({ shape, width, height, diam
       <div className="flex items-center justify-between">
         <div>
           <p className="text-[10px] text-lx-text-secondary font-medium">{priceLabel}</p>
-          {shape === 'op-aanvraag'
+          {isPrijsOpAanvraag(shape)
             ? <p className="text-[17px] font-bold text-lx-text-primary">Op offerte</p>
             : <p className="text-[17px] font-bold text-lx-text-primary">€{total.toLocaleString('nl-NL')}</p>
           }
@@ -240,9 +240,14 @@ export default function ConfiguratorWizard({ initialConfig, korting = 50, canOrd
     setStep(1)
   }, [initSolLunaDefaults])
 
+  // Danish Oval: een lichtbaan rondom vervalt als de spiegel kleiner dan 70 x 70 cm wordt
+  useEffect(() => {
+    if (directLight.position === 'rondom' && danishOvalRondomTeKlein(shape, width, height)) setDirectLight(DEFAULT_LIGHT)
+  }, [shape, width, height, directLight.position])
+
   function isStep1Valid(): boolean {
     if (!shape) return false
-    if (shape === 'rechthoek' || shape === 'op-aanvraag' || shape === 'rounded-rect' || shape === 'ovaal' || shape === 'arc') {
+    if (shape === 'rechthoek' || shape === 'op-aanvraag' || shape === 'rounded-rect' || shape === 'ovaal' || shape === 'arc' || shape === 'danish-oval') {
       const { min, max } = RECHTHOEK_CONSTRAINTS
       return width >= min && width <= max && height >= min && height <= max
     }
@@ -269,6 +274,7 @@ export default function ConfiguratorWizard({ initialConfig, korting = 50, canOrd
   }
 
   function isStep2Valid(): boolean {
+    if (directLight.position === 'rondom' && danishOvalRondomTeKlein(shape, width, height)) return false
     if (directLight.position !== 'geen' && !directLight.type) return false
     if (indirectLight.position !== 'geen' && !indirectLight.type) return false
     if (directLight.position !== 'geen' && directLight.type && !directLight.control) return false
@@ -369,7 +375,7 @@ export default function ConfiguratorWizard({ initialConfig, korting = 50, canOrd
   // Meerprijs bij de keuzeknop: het verschil tussen de prijs mét die keuze en de prijs nu
   type PrijsStaat = Parameters<typeof calcTotalPrice>[0]
   const meerprijs = (wijziging: Partial<PrijsStaat>): number => {
-    if (!shape || shape === 'op-aanvraag') return 0
+    if (!shape || isPrijsOpAanvraag(shape)) return 0
     const nu: PrijsStaat = {
       shape, width, height, diameter, organicSizeKey, glasKleur, solMeubelHoogte, solOnderkant, lunaMeubelHoogte,
       directPosition: directLight.position, directType: directLight.type,
@@ -530,11 +536,11 @@ export default function ConfiguratorWizard({ initialConfig, korting = 50, canOrd
               </div>
             </div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-lx-text-secondary mb-1">
-              {shape === 'op-aanvraag' ? 'Offerte aangevraagd' : 'Bestelling geplaatst'}
+              {isPrijsOpAanvraag(shape) ? 'Offerte aangevraagd' : 'Bestelling geplaatst'}
             </p>
             <h2 className="text-[24px] font-bold text-lx-text-primary mb-2">{projectName}</h2>
             <p className="text-[13.5px] text-lx-text-secondary leading-relaxed max-w-sm mx-auto">
-              {shape === 'op-aanvraag'
+              {isPrijsOpAanvraag(shape)
                 ? 'Je aanvraag is ontvangen. We streven ernaar om binnen 1 werkdag contact op te nemen. Productietijd is 4 tot 6 weken na bevestiging.'
                 : 'Je bestelling is ontvangen. We streven ernaar om binnen 1 werkdag een orderbevestiging te sturen. Productietijd is 4 tot 6 weken.'}
             </p>
@@ -545,7 +551,7 @@ export default function ConfiguratorWizard({ initialConfig, korting = 50, canOrd
             <div className="flex items-center justify-between mb-4">
               <div>
                 <p className="text-[11px] text-lx-text-secondary font-medium uppercase tracking-wide mb-0.5">
-                {shape === 'op-aanvraag' ? 'Offertenummer' : 'Bestelnummer'}
+                {isPrijsOpAanvraag(shape) ? 'Offertenummer' : 'Bestelnummer'}
               </p>
                 <p className="text-[22px] font-bold text-lx-text-primary tracking-wide font-mono">{orderResult.orderNumber}</p>
               </div>
@@ -577,7 +583,7 @@ export default function ConfiguratorWizard({ initialConfig, korting = 50, canOrd
               onClick={() => router.push('/bestellingen')}
               className="flex-1 h-11 rounded-xl bg-lx-cta text-white text-[13.5px] font-semibold hover:bg-lx-cta-hover transition-colors"
             >
-              {shape === 'op-aanvraag' ? 'Mijn offertes' : 'Mijn bestellingen'}
+              {isPrijsOpAanvraag(shape) ? 'Mijn offertes' : 'Mijn bestellingen'}
             </button>
             <button
               onClick={() => {
@@ -768,6 +774,8 @@ export default function ConfiguratorWizard({ initialConfig, korting = 50, canOrd
                 {step === 2 && (
                   <StepVerlichting
                     shape={shape}
+                    width={width}
+                    height={height}
                     directLight={directLight}
                     indirectLight={indirectLight}
                     onDirectChange={(updates) => setDirectLight(prev => ({ ...prev, ...updates }))}

@@ -1,3 +1,4 @@
+import { isPrijsOpAanvraag } from '@/lib/configurator-config'
 import type { ConfigOptions } from '@/lib/pdf/helpers'
 import { clampMmsQuantity, isMmsAllowed, resolveMmsUnitPrice } from '@/lib/mms'
 import { computeOrderTotals } from '@/lib/order-pricing'
@@ -57,7 +58,7 @@ export function berekenProjectOrderRegel(config: ProjectConfigRij, dealerKorting
 
   const shape = opts.shape as string | undefined
   const aantal = Math.max(1, Math.floor(Number(opts.quantity) || 1))
-  if (shape === 'op-aanvraag') {
+  if (isPrijsOpAanvraag(shape)) {
     return { ...basis, quantity: aantal, korting: dealerKortingPct, unitPrice: 0, totalPrice: 0 }
   }
 

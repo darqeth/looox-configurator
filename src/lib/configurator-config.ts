@@ -1,4 +1,4 @@
-export type ShapeSlug = 'rechthoek' | 'rond' | 'organic' | 'op-aanvraag' | 'rounded-rect' | 'ovaal' | 'arc' | 'projectspiegel' | 'sol' | 'luna' | 'elips'
+export type ShapeSlug = 'rechthoek' | 'rond' | 'organic' | 'op-aanvraag' | 'rounded-rect' | 'ovaal' | 'arc' | 'projectspiegel' | 'sol' | 'luna' | 'elips' | 'danish-oval'
 export type LightType = '3000k' | '4000k' | 'rgbw' | 'cct'
 export type GlasKleur = 'helder' | 'smoke-zwart' | 'smoke-brons'
 
@@ -9,11 +9,20 @@ export const SHAPES = [
   { slug: 'rounded-rect' as ShapeSlug, name: 'Afgeronde hoeken', description: 'Rechthoek met zacht afgeronde hoeken, volledig maatwerk', fromPrice: 149 },
   { slug: 'ovaal'        as ShapeSlug, name: 'Ovaal',            description: 'Piltvorm — beide korte zijden volledig afgerond',      fromPrice: 149 },
   { slug: 'elips'        as ShapeSlug, name: 'Ellips',            description: 'Echte ellipsvorm, verhouding 1:2, liggend of staand',  fromPrice: null },
+  { slug: 'danish-oval'  as ShapeSlug, name: 'Danish Oval',       description: 'Bolle zijden en ronde hoeken, volledig maatwerk',      fromPrice: null },
   { slug: 'arc'          as ShapeSlug, name: 'Arc',              description: 'Één korte zijde recht, de andere volledig afgerond',   fromPrice: 149 },
   { slug: 'sol'          as ShapeSlug, name: 'Sol',               description: 'Cirkelvormig, passend om badkamermeubel',             fromPrice: 999 },
   { slug: 'luna'         as ShapeSlug, name: 'Luna',              description: 'Cirkelvormig, passend tegen muur en badkamermeubel',   fromPrice: 829 },
   { slug: 'op-aanvraag'  as ShapeSlug, name: 'Op aanvraag',      description: 'Eigen ontwerp of bijzondere maat',                     fromPrice: null },
 ]
+
+// Vormen zonder vaste prijs: de dealer vraagt een offerte aan en LoooX bepaalt de
+// prijs. Danish Oval staat hier zolang de glasprijs nog niet bekend is; haal hem
+// uit deze lijst zodra de prijzen er zijn, dan is hij direct bestelbaar.
+const PRIJS_OP_AANVRAAG: readonly string[] = ['op-aanvraag', 'danish-oval']
+export function isPrijsOpAanvraag(shape: string | null | undefined): boolean {
+  return !!shape && PRIJS_OP_AANVRAAG.includes(shape)
+}
 
 export const ROND_DIAMETERS = [30, 40, 50, 60, 70, 80, 100, 120]
 
@@ -59,6 +68,8 @@ export const DIRECT_LIGHT_POSITIONS: Record<ShapeSlug, string[]> = {
   sol:            [],
   luna:           [],
   elips:          [], // Elips: geen directe verlichting
+  // Danish Oval: voorlopig de keuzes van rechthoek; rondom alleen vanaf 70 x 70 cm
+  'danish-oval':  ['geen', 'boven', 'boven-beneden', 'links-rechts', 'rondom'],
   // Op-aanvraag: zelfde direct/indirect keuzes als rechthoek (beide onafhankelijk)
   'op-aanvraag':  ['geen', 'boven', 'boven-beneden', 'links-rechts', 'rondom'],
   projectspiegel: [],
@@ -74,6 +85,7 @@ export const INDIRECT_LIGHT_POSITIONS: Record<ShapeSlug, string[]> = {
   sol:            ['geen', 'rondom'],
   luna:           ['geen', 'rondom'],
   elips:          ['geen', 'rondom'],
+  'danish-oval':  ['geen', 'boven-beneden', 'onder', 'links-rechts', 'rondom'],
   'op-aanvraag':  ['geen', 'boven-beneden', 'onder', 'links-rechts', 'rondom'],
   projectspiegel: [],
 }
@@ -131,6 +143,17 @@ export const CONTROLS_FOR_TYPE: Record<LightType, { id: string; name: string; au
     { id: 'tip-touch',         name: 'Tip-Touch' },
     { id: 'afstandsbediening', name: 'Afstandsbediening' },
   ],
+}
+
+// ─── Danish Oval ──────────────────────────────────────────────────────────────
+// Glasprijs nog niet bekend: 0 en prijs op aanvraag (zie isPrijsOpAanvraag).
+// Een lichtbaan rondom (direct licht) kan alleen als breedte en hoogte allebei
+// minstens 70 cm zijn.
+export const DANISH_OVAL_GLAS_PRIJS_M2 = 0
+export const DANISH_OVAL_RONDOM_MIN_CM = 70
+export const DANISH_OVAL_RONDOM_MELDING = `Lichtbaan rondom kan bij de Danish Oval alleen als breedte en hoogte allebei minstens ${DANISH_OVAL_RONDOM_MIN_CM} cm zijn.`
+export function danishOvalRondomTeKlein(shape: string | null | undefined, widthCm: number, heightCm: number): boolean {
+  return shape === 'danish-oval' && Math.min(widthCm, heightCm) < DANISH_OVAL_RONDOM_MIN_CM
 }
 
 // ─── Elips ────────────────────────────────────────────────────────────────────
@@ -440,6 +463,7 @@ export function calcGlasKosten(
 // maatwerkvormen de reguliere prijs.
 export function glasKostenForShape(shape: ShapeSlug, widthCm: number, heightCm: number, glasKleur: GlasKleur): number {
   if (shape === 'elips') return ((widthCm / 100) * (heightCm / 100)) * (ELIPS_GLAS_PRIJS_M2[glasKleur] ?? ELIPS_GLAS_PRIJS_M2.helder)
+  if (shape === 'danish-oval') return ((widthCm / 100) * (heightCm / 100)) * DANISH_OVAL_GLAS_PRIJS_M2
   return calcGlasKosten(widthCm, heightCm, glasKleur)
 }
 
@@ -474,7 +498,7 @@ export const EXTRA_OPTIONS: ExtraOption[] = [
     description: 'Anti-condensverwarming achter de spiegel',
     price: 0,
     priceDisplay: 'v.a. €76',
-    shapes: ['rechthoek', 'rond', 'organic', 'rounded-rect', 'ovaal', 'arc', 'sol', 'luna', 'op-aanvraag', 'elips'],
+    shapes: ['rechthoek', 'rond', 'organic', 'rounded-rect', 'ovaal', 'arc', 'sol', 'luna', 'op-aanvraag', 'elips', 'danish-oval'],
     incompatibleWith: [],
     shapeIncompatibleWith: { sol: ['digitale-klok', 'bluetooth-speaker'], luna: ['digitale-klok', 'bluetooth-speaker'] },
   },
@@ -483,7 +507,7 @@ export const EXTRA_OPTIONS: ExtraOption[] = [
     name: 'Make-up spiegel',
     description: 'Ingebouwde vergrotingsspiegel',
     price: 155,
-    shapes: ['rechthoek', 'rond', 'rounded-rect', 'ovaal', 'arc', 'op-aanvraag'],
+    shapes: ['rechthoek', 'rond', 'rounded-rect', 'ovaal', 'arc', 'op-aanvraag', 'danish-oval'],
     incompatibleWith: [],
     subChoices: {
       label: 'Locatie',
@@ -499,7 +523,7 @@ export const EXTRA_OPTIONS: ExtraOption[] = [
     name: 'Bluetooth speaker',
     description: 'Verborgen speaker in het frame',
     price: 459,
-    shapes: ['rechthoek', 'rond', 'organic', 'rounded-rect', 'ovaal', 'arc', 'sol', 'luna', 'op-aanvraag', 'elips'],
+    shapes: ['rechthoek', 'rond', 'organic', 'rounded-rect', 'ovaal', 'arc', 'sol', 'luna', 'op-aanvraag', 'elips', 'danish-oval'],
     incompatibleWith: [],
   },
   {
@@ -516,7 +540,7 @@ export const EXTRA_OPTIONS: ExtraOption[] = [
     name: 'Digitale klok',
     description: 'LED tijdweergave geïntegreerd in de spiegel',
     price: 155,
-    shapes: ['rechthoek', 'rond', 'organic', 'rounded-rect', 'ovaal', 'arc', 'sol', 'luna', 'op-aanvraag'],
+    shapes: ['rechthoek', 'rond', 'organic', 'rounded-rect', 'ovaal', 'arc', 'sol', 'luna', 'op-aanvraag', 'danish-oval'],
     incompatibleWith: [],
     subChoices: {
       label: 'Positie',
@@ -560,7 +584,7 @@ export const EXTRA_OPTIONS: ExtraOption[] = [
     description: 'Boring in het glas voor een wandkraan. De positie geef je aan op een tekening.',
     price: 0,
     priceDisplay: '€12 of €24 per gat',
-    shapes: ['rechthoek', 'rond', 'organic', 'rounded-rect', 'ovaal', 'arc', 'sol', 'luna', 'op-aanvraag', 'elips'],
+    shapes: ['rechthoek', 'rond', 'organic', 'rounded-rect', 'ovaal', 'arc', 'sol', 'luna', 'op-aanvraag', 'elips', 'danish-oval'],
     incompatibleWith: [],
     subChoices: {
       label: 'Aantal gaten',
@@ -666,7 +690,7 @@ export function calcBasePrice(
   _directPosition: string = 'geen',
 ): number {
   if (shape === 'projectspiegel') return 0
-  if (shape === 'rechthoek' || shape === 'op-aanvraag' || shape === 'rounded-rect' || shape === 'ovaal' || shape === 'arc' || shape === 'elips') {
+  if (shape === 'rechthoek' || shape === 'op-aanvraag' || shape === 'rounded-rect' || shape === 'ovaal' || shape === 'arc' || shape === 'elips' || shape === 'danish-oval') {
     return Math.round(glasKostenForShape(shape, width, height, glasKleur) + VASTE_TOESLAG)
   }
   if (shape === 'rond' && diameter) {
@@ -739,7 +763,7 @@ export function calcTotalPrice(state: {
   }
 
   // ── Rechthoek / Afgeronde hoeken / Ovaal / Arc: zelfde glasprijs + LED ─────
-  if (state.shape === 'rechthoek' || state.shape === 'rounded-rect' || state.shape === 'ovaal' || state.shape === 'arc' || state.shape === 'elips') {
+  if (state.shape === 'rechthoek' || state.shape === 'rounded-rect' || state.shape === 'ovaal' || state.shape === 'arc' || state.shape === 'elips' || state.shape === 'danish-oval') {
     const glasKosten = glasKostenForShape(state.shape, state.width, state.height, glasKleur)
     let price = glasKosten + VASTE_TOESLAG
 

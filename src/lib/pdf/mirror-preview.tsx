@@ -1,6 +1,7 @@
 import React from 'react'
 import { Svg, Rect, Path, Circle, Ellipse, Line, G, Text } from '@react-pdf/renderer'
 import { ConfigOptions } from './helpers'
+import { danishOvalPath } from '@/lib/danish-oval'
 
 // ─── Gedeelde PDF spiegel-preview ─────────────────────────────────────────────
 // Positie-specifieke verlichtingsweergave (boven/onder/links-rechts/rondom),
@@ -107,6 +108,25 @@ export function PdfMirrorPreview({ opts, width: configWidth, height: configHeigh
         <Rect x={x} y={y} width={w} height={h} rx={rx} ry={ry} fill="none" stroke={glass.stroke} strokeWidth="1.2" />
         {hasDirect && ovaalDirectIndicator()}
         <Line x1={x + w*0.2} y1={y + h*0.15} x2={x + w*0.55} y2={y + h*0.7} stroke="white" strokeWidth="5" opacity={0.09} strokeLinecap="round" />
+      </Svg>
+    )
+  }
+
+  if (shape === 'danish-oval') {
+    // Bolle zijden en ronde hoeken; zelfde contour als in de configurator
+    const contour = danishOvalPath(x, y, w, h)
+    const binnen = danishOvalPath(x + 5, y + 5, Math.max(1, w - 10), Math.max(1, h - 10))
+    return (
+      <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
+        {hasIndirect && (indirectPos === 'rondom'
+          ? <Path d={danishOvalPath(x - 3, y - 3, w + 6, h + 6)} fill="none" stroke={GLOW} strokeWidth={GLOW_W} opacity={0.75} />
+          : indirectLightGlow(x, y, w, h, indirectPos))}
+        <Path d={contour} fill={glass.fill} fillOpacity={glass.fillOpacity} />
+        <Path d={contour} fill="none" stroke={glass.stroke} strokeWidth="1.2" />
+        {hasDirect && (directPos === 'rondom'
+          ? <Path d={binnen} fill="none" stroke="white" strokeWidth="2.5" opacity={0.45} />
+          : directLightIndicator(x + 3, y + 3, w - 6, h - 6, directPos))}
+        <Line x1={x + w*0.25} y1={y + h*0.12} x2={x + w*0.5} y2={y + h*0.58} stroke="white" strokeWidth="5" opacity={0.09} strokeLinecap="round" />
       </Svg>
     )
   }

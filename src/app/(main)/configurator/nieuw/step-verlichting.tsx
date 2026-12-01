@@ -3,6 +3,7 @@
 import { memo } from 'react'
 import Image from 'next/image'
 import {
+  isPrijsOpAanvraag,
   ShapeSlug,
   LightType,
   DIRECT_LIGHT_POSITIONS,
@@ -14,6 +15,8 @@ import {
   CONTROL_PRICES,
   lightTypesForShape,
   controlsForShapeType,
+  danishOvalRondomTeKlein,
+  DANISH_OVAL_RONDOM_MELDING,
 } from '@/lib/configurator-config'
 
 type LightConfig = {
@@ -148,7 +151,7 @@ const SharedLightSettings = memo(function SharedLightSettings({
           {controlsForShapeType(shape, type)[0]?.auto ? (
             <div className="relative flex items-center gap-3 p-3 bg-lx-panel-bg rounded-xl border border-black/8">
               <span className="absolute top-2 right-2 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-lx-icon-bg text-lx-cta">
-                {shape === 'op-aanvraag' ? 'Op offerte' : `+€${Math.round(CONTROL_PRICES['afstandsbediening'] * mult)}`}
+                {isPrijsOpAanvraag(shape) ? 'Op offerte' : `+€${Math.round(CONTROL_PRICES['afstandsbediening'] * mult)}`}
               </span>
               <div className="text-lx-cta"><ControlIcon id="afstandsbediening" active={true} /></div>
               <div className="pr-14">
@@ -175,7 +178,7 @@ const SharedLightSettings = memo(function SharedLightSettings({
                       <span className={`absolute top-2 right-2 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
                         isActive ? 'bg-lx-icon-bg text-lx-cta' : 'bg-lx-panel-bg text-lx-text-secondary'
                       }`}>
-                        {shape === 'op-aanvraag' ? 'Op offerte' : price === 0 ? 'Inbegrepen' : `+€${price}`}
+                        {isPrijsOpAanvraag(shape) ? 'Op offerte' : price === 0 ? 'Inbegrepen' : `+€${price}`}
                       </span>
                       {tooltip && (
                         <span className="absolute top-2 left-2 text-lx-text-secondary/50">
@@ -208,6 +211,9 @@ const SharedLightSettings = memo(function SharedLightSettings({
 
 interface StepVerlichtingProps {
   shape: ShapeSlug
+  /** Maat in cm; bepaalt bij de Danish Oval of een lichtbaan rondom kan */
+  width?: number
+  height?: number
   directLight: LightConfig
   indirectLight: LightConfig
   onDirectChange: (updates: Partial<LightConfig>) => void
@@ -220,6 +226,8 @@ interface StepVerlichtingProps {
 
 export default function StepVerlichting({
   shape,
+  width = 0,
+  height = 0,
   directLight,
   indirectLight,
   onDirectChange,
@@ -228,7 +236,8 @@ export default function StepVerlichting({
   isInternational = false,
   meerprijs,
 }: StepVerlichtingProps) {
-  const directPositions = DIRECT_LIGHT_POSITIONS[shape] ?? []
+  const rondomTeKlein = danishOvalRondomTeKlein(shape, width, height)
+  const directPositions = (DIRECT_LIGHT_POSITIONS[shape] ?? []).filter((p) => !(rondomTeKlein && p === 'rondom'))
   const indirectPositions = INDIRECT_LIGHT_POSITIONS[shape] ?? []
 
   const hasAnyLight = directPositions.length > 0 || indirectPositions.length > 0
@@ -319,6 +328,9 @@ export default function StepVerlichting({
           onSelect={selectDirect}
           meerprijs={positieMeerprijs('directPosition')}
         />
+      )}
+      {rondomTeKlein && (
+        <p className="text-[12px] text-lx-text-secondary -mt-3">{DANISH_OVAL_RONDOM_MELDING}</p>
       )}
 
       <PositionPicker

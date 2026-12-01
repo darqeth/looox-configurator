@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { ShapeSlug, GlasKleur, LightType, calcTotalPrice } from '@/lib/configurator-config'
+import { ShapeSlug, GlasKleur, LightType, calcTotalPrice, isPrijsOpAanvraag } from '@/lib/configurator-config'
 import { clampMmsQuantity, getMmsUnitPrice, isMmsAllowed, resolveMmsUnitPrice } from '@/lib/mms'
 import { buildSelectedOptionsJson, DEFAULT_PRODUCT_ID, assertSolLunaMaat, assertKraangat, resolveStoredDims } from '@/lib/actions/configurator-helpers'
 import { computeOrderTotals, type OrderDiscount } from '@/lib/order-pricing'
@@ -354,7 +354,7 @@ export async function placeOrder(rawInput: PlaceOrderInput): Promise<{ orderNumb
     notes: input.description || '',
     discountCodeId: resolved ? input.discountCodeId ?? null : null,
     discountUseType: resolvedDiscountUseType,
-    isOfferte: input.shape === 'op-aanvraag',
+    isOfferte: isPrijsOpAanvraag(input.shape),
   })
   const orderNumber = tx.order_number
 
@@ -454,7 +454,7 @@ export async function placeOrderFromConfig(
   // komt in fase 3. Via de spiegelstroom zou de dealerkorting er ten onrechte overheen gaan.
   if ((opts.shape as string | undefined) === 'meubel') throw new Error('Meubels zijn nog niet te bestellen')
   const isProjectspiegel = (opts.shape as string | undefined) === 'projectspiegel'
-  const isOpAanvraag = (opts.shape as string | undefined) === 'op-aanvraag'
+  const isOpAanvraag = isPrijsOpAanvraag(opts.shape as string | undefined)
   const configQty = (opts.quantity as number | undefined) ?? 1
 
   // Projectspiegels: total_price is al het totaal voor configQty stuks.

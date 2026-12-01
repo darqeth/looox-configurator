@@ -1,5 +1,5 @@
 import { clampMmsQuantity, getMmsUnitPrice, isMmsAllowed } from '@/lib/mms'
-import { ShapeSlug, GlasKleur, LightType, computeSolMainPiece, computeLunaMainPiece, solLunaExceedsMax, solDiameterTeKlein, SOL_MIN_DIAMETER_MELDING, KRAANGAT_OPTIE_ID, KRAANGAT_DIAMETER_KEY, KRAANGAT_DIAMETER_MM, KRAANGAT_MAX_GATEN, isValidKraangatDiameter, getOrganicDims } from '@/lib/configurator-config'
+import { ShapeSlug, GlasKleur, LightType, computeSolMainPiece, computeLunaMainPiece, solLunaExceedsMax, solDiameterTeKlein, SOL_MIN_DIAMETER_MELDING, KRAANGAT_OPTIE_ID, KRAANGAT_DIAMETER_KEY, KRAANGAT_DIAMETER_MM, KRAANGAT_MAX_GATEN, isValidKraangatDiameter, getOrganicDims, danishOvalRondomTeKlein, DANISH_OVAL_RONDOM_MELDING } from '@/lib/configurator-config'
 
 // Fixed product UUID for the default LoooX spiegel product
 // Run the seed SQL in Supabase to create this product
@@ -59,7 +59,12 @@ export function assertSolLunaMaat(input: {
   lunaOnderkant?: number
   lunaAfstand?: number
   status?: 'draft' | 'saved'
+  directLight?: { position: string } | null
 }) {
+  // Danish Oval: lichtbaan rondom alleen vanaf 70 x 70 cm
+  if (input.directLight?.position === 'rondom' && danishOvalRondomTeKlein(input.shape, input.width ?? 0, input.height ?? 0)) {
+    throw new Error(DANISH_OVAL_RONDOM_MELDING)
+  }
   // Elips: kortste zijde ≥ 40, langste ≤ 200 (verhouding 1:2 wordt in de UI
   // afgedwongen; hier alleen de grenzen als vangnet).
   if (input.shape === 'elips') {

@@ -1,3 +1,4 @@
+import { isPrijsOpAanvraag } from '@/lib/configurator-config'
 import React from 'react'
 import {
   Document,
@@ -270,7 +271,7 @@ export default function OrderDocument({
   dealer, config, unitPrice, korting, quantity, notes, attachmentUrl, staffelKortingPct,
 }: OrderDocumentProps) {
   const opts = config.options
-  const isOpAanvraag = (opts.shape as string) === 'op-aanvraag'
+  const isOpAanvraag = isPrijsOpAanvraag(opts.shape as string)
   const docTitle = isOpAanvraag ? 'Offerteaanvraag' : 'Orderbevestiging'
   const nummerLabel = isOpAanvraag ? 'Offertenummer' : 'Ordernummer'
   // Projectspiegel: unitPrice is al de nettoprijs per stuk (staffel verwerkt), zonder dealerkorting en met centen

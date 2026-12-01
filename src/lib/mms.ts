@@ -1,3 +1,4 @@
+import { isPrijsOpAanvraag } from '@/lib/configurator-config'
 // LoooX Glass Cleaner set (intern: Mirror Maintenance Set, MMS): los accessoire dat de dealer aan het eind van een
 // maatwerk-configuratie kan toevoegen (sprint 2026-11, S4).
 //
@@ -52,7 +53,7 @@ export function clampMmsQuantity(value: unknown): number {
 
 /** Niet bij projectspiegels (eigen prijsmodel) en niet bij spiegel op aanvraag (geen prijs) */
 export function isMmsAllowed(shape: string | null | undefined): boolean {
-  return shape !== 'projectspiegel' && shape !== 'op-aanvraag'
+  return shape !== 'projectspiegel' && !isPrijsOpAanvraag(shape)
 }
 
 /** Bruto regeltotaal excl. btw */

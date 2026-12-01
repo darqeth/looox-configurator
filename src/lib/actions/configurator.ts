@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { isAdmin } from '@/lib/company-utils'
 import { revalidatePath } from 'next/cache'
-import { ShapeSlug, GlasKleur, LightType, calcTotalPrice } from '@/lib/configurator-config'
+import { ShapeSlug, GlasKleur, LightType, calcTotalPrice, isPrijsOpAanvraag } from '@/lib/configurator-config'
 import { DEFAULT_PRODUCT_ID, generateArticleNumber, buildSelectedOptionsJson, assertSolLunaMaat, assertKraangat, resolveStoredDims } from '@/lib/actions/configurator-helpers'
 import { z } from 'zod'
 import { bepaalProjectDoel, projectVelden, behoudKlant } from '@/lib/actions/project-helpers'
@@ -127,7 +127,7 @@ export async function saveConfiguration(rawInput: SaveConfigInput): Promise<{ pr
   })
   // Spiegel op aanvraag heeft geen prijs vanuit de configurator — die volgt
   // pas na offerte. Sla dus 0 op i.p.v. een misleidende rechthoek-prijs.
-  const totalPrice = input.shape === 'op-aanvraag'
+  const totalPrice = isPrijsOpAanvraag(input.shape)
     ? 0
     : isInternational ? Math.round(calcPrice * 1.05) : calcPrice
 
@@ -233,7 +233,7 @@ export async function updateConfiguration(rawInput: UpdateConfigInput) {
   })
   // Spiegel op aanvraag heeft geen prijs vanuit de configurator — die volgt
   // pas na offerte. Sla dus 0 op i.p.v. een misleidende rechthoek-prijs.
-  const totalPrice = input.shape === 'op-aanvraag'
+  const totalPrice = isPrijsOpAanvraag(input.shape)
     ? 0
     : isInternational ? Math.round(calcPrice * 1.05) : calcPrice
 

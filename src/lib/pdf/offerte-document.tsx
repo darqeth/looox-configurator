@@ -1,3 +1,4 @@
+import { isPrijsOpAanvraag } from '@/lib/configurator-config'
 import React from 'react'
 import {
   Document,
@@ -390,7 +391,7 @@ export default function OfferteDocument({
         {/* Prijs */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Prijsoverzicht</Text>
-          {opts.shape === 'op-aanvraag' ? (
+          {isPrijsOpAanvraag(opts.shape as string) ? (
             <View style={styles.pricingBox}>
               <View style={styles.pricingRow}>
                 <Text style={styles.pricingLabel}>Prijs</Text>
@@ -455,7 +456,9 @@ export default function OfferteDocument({
           <Text style={styles.sectionTitle}>Voorwaarden</Text>
           <View style={styles.noticeBox}>
             <Text style={styles.noticeText}>
-              {opts.shape === 'op-aanvraag'
+              {opts.shape === 'danish-oval'
+                ? 'De prijs van de Danish Oval wordt op maat bepaald. U ontvangt een offerte na beoordeling van de specificaties. Productietijd is 4 tot 6 weken na akkoord. Neem contact op voor vragen.'
+                : isPrijsOpAanvraag(opts.shape as string)
                 ? 'Op aanvraag spiegel — prijs wordt op maat bepaald. U ontvangt een offerte na beoordeling van de tekening en specificaties. Productietijd is 4 tot 6 weken na akkoord. Neem contact op voor vragen.'
                 : isProject
                 ? 'Deze prijsopgave is 30 dagen geldig. De stuksprijs is een nettoprijs excl. btw en geldt bij het genoemde aantal; bij een ander aantal hoort een andere staffel. Het totaalbedrag is inclusief 21% btw. Onder voorbehoud van beschikbaarheid.'

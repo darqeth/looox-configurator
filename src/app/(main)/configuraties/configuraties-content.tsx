@@ -12,7 +12,7 @@ import ConfiguratiesTabs from './configuraties-tabs'
 import ConfigActionsMenu from './config-actions-menu'
 import type { ConfigPreview } from '@/app/(main)/configurator/nieuw/price-panel'
 import type { ShapeSlug, GlasKleur } from '@/lib/configurator-config'
-import { formatOrganicSize } from '@/lib/configurator-config'
+import { formatOrganicSize, isPrijsOpAanvraag } from '@/lib/configurator-config'
 import { fetchConfigurations } from '@/lib/queries/fetch-configurations'
 import { ProjectBadge } from '@/components/project-badge'
 import { VisualisationButton, type VisualisationConfig } from '@/components/visualisation-modal'
@@ -27,6 +27,7 @@ const shapeLabel: Record<string, string> = {
   'rounded-rect': 'Afgerond',
   ovaal: 'Ovaal',
   elips: 'Ellips',
+  'danish-oval': 'Danish Oval',
   arc: 'Boog',
   sol: 'Sol',
   luna: 'Luna',
@@ -237,7 +238,7 @@ export function ConfiguratiesContent({
                             {config.project_id && <span className="ml-1.5 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-lx-icon-bg text-lx-cta">Project</span>}
                           </p>
                           <p className="text-[13px] font-bold text-lx-text-primary flex-shrink-0">
-                            {shape === 'op-aanvraag' || meubel?.opAanvraag ? 'Op offerte' : `€${displayPrice.toLocaleString('nl-NL', { minimumFractionDigits: 0 })}`}
+                            {isPrijsOpAanvraag(shape) || meubel?.opAanvraag ? 'Op offerte' : `€${displayPrice.toLocaleString('nl-NL', { minimumFractionDigits: 0 })}`}
                           </p>
                         </div>
                         <p className="text-[11px] text-lx-text-secondary mt-0.5 truncate">
@@ -251,7 +252,7 @@ export function ConfiguratiesContent({
                           )}
                           {meubel?.tekeningOntbreekt && <TekeningUpload configId={config.id} tekenen={tekenInvoer(meubel)} />}
                           {permissions.canOrder && (
-                            <OrderButton meubel={meubel} projectId={config.project_id} configId={config.id} configName={config.name ?? 'Naamloze configuratie'} metaSummary={metaParts.join(' · ')} price={Number(config.total_price)} korting={korting} isProjectspiegel={isProjectspiegel} projectspiegelStuks={projectspiegelStuks} configPreview={configPreview} isOpAanvraag={shape === 'op-aanvraag'} initialQuantity={savedQuantity} initialMmsQuantity={Number(opts?.mmsQuantity) || 0} mmsUnitPrice={opts?.mmsUnitPrice as number | undefined} />
+                            <OrderButton meubel={meubel} projectId={config.project_id} configId={config.id} configName={config.name ?? 'Naamloze configuratie'} metaSummary={metaParts.join(' · ')} price={Number(config.total_price)} korting={korting} isProjectspiegel={isProjectspiegel} projectspiegelStuks={projectspiegelStuks} configPreview={configPreview} isOpAanvraag={isPrijsOpAanvraag(shape)} initialQuantity={savedQuantity} initialMmsQuantity={Number(opts?.mmsQuantity) || 0} mmsUnitPrice={opts?.mmsUnitPrice as number | undefined} />
                           )}
                           <ConfigActionsMenu
                             configId={config.id}
@@ -297,9 +298,9 @@ export function ConfiguratiesContent({
                       {/* Col: Price */}
                       <div className="w-[92px] flex-shrink-0 text-right">
                         <p className="text-[13px] font-bold text-lx-text-primary">
-                          {shape === 'op-aanvraag' || meubel?.opAanvraag ? 'Op offerte' : `€${displayPrice.toLocaleString('nl-NL', { minimumFractionDigits: 0 })}`}
+                          {isPrijsOpAanvraag(shape) || meubel?.opAanvraag ? 'Op offerte' : `€${displayPrice.toLocaleString('nl-NL', { minimumFractionDigits: 0 })}`}
                         </p>
-                        {shape !== 'op-aanvraag' && !meubel?.opAanvraag && <p className="text-[10.5px] text-lx-text-secondary mt-0.5">{priceLabel}</p>}
+                        {!isPrijsOpAanvraag(shape) && !meubel?.opAanvraag && <p className="text-[10.5px] text-lx-text-secondary mt-0.5">{priceLabel}</p>}
                       </div>
 
                       {meubel?.tekeningOntbreekt && <TekeningUpload configId={config.id} tekenen={tekenInvoer(meubel)} />}
@@ -307,7 +308,7 @@ export function ConfiguratiesContent({
                       {/* Col: Bestellen / Aanvragen CTA */}
                       {permissions.canOrder && (
                         <div className="w-[96px] flex-shrink-0 flex justify-end">
-                          <OrderButton meubel={meubel} projectId={config.project_id} configId={config.id} configName={config.name ?? 'Naamloze configuratie'} metaSummary={metaParts.join(' · ')} price={Number(config.total_price)} korting={korting} isProjectspiegel={isProjectspiegel} projectspiegelStuks={projectspiegelStuks} configPreview={configPreview} isOpAanvraag={shape === 'op-aanvraag'} initialQuantity={savedQuantity} initialMmsQuantity={Number(opts?.mmsQuantity) || 0} mmsUnitPrice={opts?.mmsUnitPrice as number | undefined} />
+                          <OrderButton meubel={meubel} projectId={config.project_id} configId={config.id} configName={config.name ?? 'Naamloze configuratie'} metaSummary={metaParts.join(' · ')} price={Number(config.total_price)} korting={korting} isProjectspiegel={isProjectspiegel} projectspiegelStuks={projectspiegelStuks} configPreview={configPreview} isOpAanvraag={isPrijsOpAanvraag(shape)} initialQuantity={savedQuantity} initialMmsQuantity={Number(opts?.mmsQuantity) || 0} mmsUnitPrice={opts?.mmsUnitPrice as number | undefined} />
                         </div>
                       )}
 

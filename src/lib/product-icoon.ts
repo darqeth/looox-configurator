@@ -3,7 +3,7 @@ import { getMeubelModel } from '@/lib/meubel-config'
 // Icoon van een product in de lijsten: bij een spiegel de vorm, bij Tailor-Made de
 // categorie (wastafelmeubel, kast, plank, waskom, enzovoort).
 
-const SPIEGEL_ICONEN = ['rechthoek', 'rond', 'organic', 'rounded-rect', 'ovaal', 'elips', 'arc', 'sol', 'luna', 'op-aanvraag', 'projectspiegel']
+const SPIEGEL_ICONEN = ['rechthoek', 'rond', 'organic', 'rounded-rect', 'ovaal', 'elips', 'danish-oval', 'arc', 'sol', 'luna', 'op-aanvraag', 'projectspiegel']
 
 export function productIcoon(selectedOptions: unknown): string {
   const opts = (selectedOptions ?? {}) as { shape?: unknown; meubel?: { modelId?: unknown } }

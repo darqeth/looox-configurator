@@ -1,5 +1,6 @@
 'use client'
 
+import { isPrijsOpAanvraag } from '@/lib/configurator-config'
 import { useState, useMemo, useEffect } from 'react'
 import { OrderStatusSelect } from './order-status-row'
 import { AdminPagination } from '@/components/admin-pagination'
@@ -220,7 +221,7 @@ export function AdminConfiguratiesList({ items: bron, startFilter }: { items: Be
               const shape = opts.shape ?? 'rechthoek'
               const isProjectspiegel = shape === 'projectspiegel'
               // Ook een meubel groter dan standaard is een offerteaanvraag zonder prijs
-              const isOpAanvraag = shape === 'op-aanvraag' || (shape === 'meubel' && opts.meubel?.opAanvraag === true)
+              const isOpAanvraag = isPrijsOpAanvraag(shape) || (shape === 'meubel' && opts.meubel?.opAanvraag === true)
               const viaGroothandel = !!leesViaGroothandel(config?.selected_options)
               const open = () => setDetailId(id)
 

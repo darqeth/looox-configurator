@@ -236,7 +236,8 @@ export default function StepVerlichting({
   isInternational = false,
   meerprijs,
 }: StepVerlichtingProps) {
-  const rondomTeKlein = danishOvalRondomTeKlein(shape, width, height)
+  // Alleen van toepassing als de vorm directe verlichting rondom aanbiedt
+  const rondomTeKlein = (DIRECT_LIGHT_POSITIONS[shape] ?? []).includes('rondom') && danishOvalRondomTeKlein(shape, width, height)
   const directPositions = (DIRECT_LIGHT_POSITIONS[shape] ?? []).filter((p) => !(rondomTeKlein && p === 'rondom'))
   const indirectPositions = INDIRECT_LIGHT_POSITIONS[shape] ?? []
 

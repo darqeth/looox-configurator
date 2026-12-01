@@ -59,8 +59,17 @@ export function assertSolLunaMaat(input: {
   lunaOnderkant?: number
   lunaAfstand?: number
   status?: 'draft' | 'saved'
-  directLight?: { position: string } | null
+  directLight?: { position: string; type?: string | null } | null
+  indirectLight?: { position: string; type?: string | null } | null
 }) {
+  // Danish Oval: alleen indirecte verlichting rondom, geen RGB+W
+  if (input.shape === 'danish-oval') {
+    const direct = input.directLight?.position ?? 'geen'
+    const indirect = input.indirectLight?.position ?? 'geen'
+    if (direct !== 'geen' || !['geen', 'rondom'].includes(indirect) || input.indirectLight?.type === 'rgbw') {
+      throw new Error('De Danish Oval is alleen leverbaar met indirecte verlichting rondom, zonder RGB+W.')
+    }
+  }
   // Danish Oval: lichtbaan rondom alleen vanaf 70 x 70 cm
   if (input.directLight?.position === 'rondom' && danishOvalRondomTeKlein(input.shape, input.width ?? 0, input.height ?? 0)) {
     throw new Error(DANISH_OVAL_RONDOM_MELDING)

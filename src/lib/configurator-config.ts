@@ -68,8 +68,7 @@ export const DIRECT_LIGHT_POSITIONS: Record<ShapeSlug, string[]> = {
   sol:            [],
   luna:           [],
   elips:          [], // Elips: geen directe verlichting
-  // Danish Oval: voorlopig de keuzes van rechthoek; rondom alleen vanaf 70 x 70 cm
-  'danish-oval':  ['geen', 'boven', 'boven-beneden', 'links-rechts', 'rondom'],
+  'danish-oval':  [], // Danish Oval: geen directe verlichting
   // Op-aanvraag: zelfde direct/indirect keuzes als rechthoek (beide onafhankelijk)
   'op-aanvraag':  ['geen', 'boven', 'boven-beneden', 'links-rechts', 'rondom'],
   projectspiegel: [],
@@ -85,7 +84,7 @@ export const INDIRECT_LIGHT_POSITIONS: Record<ShapeSlug, string[]> = {
   sol:            ['geen', 'rondom'],
   luna:           ['geen', 'rondom'],
   elips:          ['geen', 'rondom'],
-  'danish-oval':  ['geen', 'boven-beneden', 'onder', 'links-rechts', 'rondom'],
+  'danish-oval':  ['geen', 'rondom'],
   'op-aanvraag':  ['geen', 'boven-beneden', 'onder', 'links-rechts', 'rondom'],
   projectspiegel: [],
 }
@@ -147,8 +146,9 @@ export const CONTROLS_FOR_TYPE: Record<LightType, { id: string; name: string; au
 
 // ─── Danish Oval ──────────────────────────────────────────────────────────────
 // Glasprijs nog niet bekend: 0 en prijs op aanvraag (zie isPrijsOpAanvraag).
-// Een lichtbaan rondom (direct licht) kan alleen als breedte en hoogte allebei
-// minstens 70 cm zijn.
+// Verlichting: alleen indirect rondom, geen RGB+W. Directe verlichting wordt nu
+// niet aangeboden; komt die er later bij, dan geldt: een lichtbaan rondom kan
+// alleen als breedte en hoogte allebei minstens 70 cm zijn.
 export const DANISH_OVAL_GLAS_PRIJS_M2 = 0
 export const DANISH_OVAL_RONDOM_MIN_CM = 70
 export const DANISH_OVAL_RONDOM_MELDING = `Lichtbaan rondom kan bij de Danish Oval alleen als breedte en hoogte allebei minstens ${DANISH_OVAL_RONDOM_MIN_CM} cm zijn.`
@@ -202,6 +202,7 @@ export function controlsForShapeType(shape: ShapeSlug, type: LightType): { id: s
 export function lightTypesForShape(shape: ShapeSlug): LightType[] {
   if (shape === 'sol' || shape === 'luna') return ['3000k', '4000k']
   if (shape === 'elips') return ELIPS_LIGHT_TYPES
+  if (shape === 'danish-oval') return ['3000k', '4000k', 'cct'] // geen RGB+W
   return ['3000k', '4000k', 'rgbw', 'cct']
 }
 

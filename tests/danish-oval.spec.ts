@@ -49,7 +49,7 @@ test.describe('Danish Oval vorm', () => {
   })
 })
 
-import { calcTotalPrice, isPrijsOpAanvraag, danishOvalRondomTeKlein, EXTRA_OPTIONS, DIRECT_LIGHT_POSITIONS, INDIRECT_LIGHT_POSITIONS } from '../src/lib/configurator-config'
+import { calcTotalPrice, isPrijsOpAanvraag, lightTypesForShape, danishOvalRondomTeKlein, EXTRA_OPTIONS, DIRECT_LIGHT_POSITIONS, INDIRECT_LIGHT_POSITIONS } from '../src/lib/configurator-config'
 import { isMmsAllowed } from '../src/lib/mms'
 import { projectRegel } from '../src/lib/project'
 
@@ -82,8 +82,12 @@ test.describe('Danish Oval in de configurator', () => {
     const ids = EXTRA_OPTIONS.filter((o) => o.shapes.includes('danish-oval')).map((o) => o.id)
     expect(ids).toEqual(expect.arrayContaining(['verwarming', 'makeup-spiegel', 'bluetooth-speaker', 'digitale-klok', 'kraangat']))
     for (const nee of ['frame-in-kleur', 'schuine-zijden', 'afgeronde-hoeken']) expect(ids).not.toContain(nee)
-    expect(DIRECT_LIGHT_POSITIONS['danish-oval']).toEqual(DIRECT_LIGHT_POSITIONS.rechthoek)
-    expect(INDIRECT_LIGHT_POSITIONS['danish-oval']).toEqual(INDIRECT_LIGHT_POSITIONS.rechthoek)
+  })
+
+  test('verlichting: alleen indirect rondom, geen RGB+W', () => {
+    expect(DIRECT_LIGHT_POSITIONS['danish-oval']).toEqual([])
+    expect(INDIRECT_LIGHT_POSITIONS['danish-oval']).toEqual(['geen', 'rondom'])
+    expect(lightTypesForShape('danish-oval')).toEqual(['3000k', '4000k', 'cct'])
   })
 
   test('lichtbaan rondom alleen vanaf 70 x 70 cm', () => {

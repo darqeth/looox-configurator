@@ -1,6 +1,6 @@
 import React from 'react'
 import { Document, Page, View, Text, StyleSheet } from '@react-pdf/renderer'
-import { basisStijl, INK, MUTED, LINE, PdfKop, PdfBlokken, PdfTitel, PdfMeta, PdfVoet, LOOOX_AFZENDER } from './stijl'
+import { basisStijl, INK, MUTED, LINE, PdfKop, PdfBlokken, PdfTitel, PdfMeta, PdfVoet, LOOOX_AFZENDER, LOOOX_VOET, LOOOX_BEDRIJFSGEGEVENS } from './stijl'
 import { formatDate } from './helpers'
 import type { ProjectKlant, ProjectRegel } from '@/lib/project'
 
@@ -8,7 +8,6 @@ import type { ProjectKlant, ProjectRegel } from '@/lib/project'
 // komen de bestaande documenten per regel, samengevoegd tot één PDF.
 
 const GRAY = MUTED
-const LOOOX_VOET_KORT = 'LoooX B.V.  ·  info@looox.nl'
 
 const styles = StyleSheet.create({
   ...basisStijl,
@@ -136,7 +135,8 @@ export default function ProjectVoorblad({ variant, projectNaam, referentie, orde
         </Text>
 
         <PdfVoet
-          links={isOrder ? LOOOX_VOET_KORT : [dealer.company ?? dealer.name, dealer.email].filter(Boolean).join('  ·  ')}
+          gegevens={isOrder ? LOOOX_BEDRIJFSGEGEVENS : undefined}
+          links={isOrder ? LOOOX_VOET : [dealer.company ?? dealer.name, dealer.email].filter(Boolean).join('  ·  ')}
           rechts={`${titel} ${orderNummer ?? offerteNummer ?? projectNaam}`}
         />
       </Page>

@@ -6,7 +6,7 @@ import OfferteDocument from './offerte-document'
 import MeubelDocument from './meubel-document'
 import type { ConfigOptions } from './helpers'
 import { prepareAttachmentForPdf } from './prepare-attachment'
-import { haalPdfBijlage, voegPdfBijlageToe } from './samenvoegen'
+import { haalPdfBijlage, voegPdfBijlageToe, voegVoorwaardenToe } from './samenvoegen'
 import { leesMeubel } from '@/lib/meubel-opslag'
 import { isAdminOrSubAdmin } from '@/lib/company-utils'
 
@@ -61,7 +61,16 @@ export async function offerteDealerVoor(supabase: SupabaseClient, user: { id: st
   return getOfferteDealer(supabase, user.id, user.email ?? '')
 }
 
-export async function renderOfferteBuffer(supabase: SupabaseClient, config: OfferteConfig, dealer: OfferteDealer): Promise<Buffer> {
+/**
+ * voorwaarden: de algemene voorwaarden als laatste pagina. Een projectofferte zet dit uit
+ * per regel en hangt ze één keer achter het geheel.
+ */
+export async function renderOfferteBuffer(supabase: SupabaseClient, config: OfferteConfig, dealer: OfferteDealer, opties: { voorwaarden?: boolean } = {}): Promise<Buffer> {
+  const document = await renderOfferteZonderVoorwaarden(supabase, config, dealer)
+  return opties.voorwaarden === false ? document : voegVoorwaardenToe(document)
+}
+
+async function renderOfferteZonderVoorwaarden(supabase: SupabaseClient, config: OfferteConfig, dealer: OfferteDealer): Promise<Buffer> {
   // Meubel (configurator 2.0): eigen document met de brutoprijs van de offerte
   const meubel = leesMeubel(config.selected_options)
   if (meubel) {

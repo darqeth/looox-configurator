@@ -4,7 +4,7 @@ import React from 'react'
 import OrderDocument from './order-document'
 import type { ConfigOptions } from './helpers'
 import { prepareAttachmentForPdf } from './prepare-attachment'
-import { haalPdfBijlage, voegPdfBijlageToe } from './samenvoegen'
+import { haalPdfBijlage, voegPdfBijlageToe, voegVoorwaardenToe } from './samenvoegen'
 import MeubelDocument from './meubel-document'
 import { leesMeubel } from '@/lib/meubel-opslag'
 
@@ -34,7 +34,16 @@ export type OrderRenderInput = {
   attachmentUrl: string | null
 }
 
-export async function renderOrderPDF(input: OrderRenderInput): Promise<Buffer> {
+/**
+ * voorwaarden: de algemene voorwaarden als laatste pagina. Een projectorder zet dit uit
+ * per regel en hangt ze één keer achter het geheel.
+ */
+export async function renderOrderPDF(input: OrderRenderInput, opties: { voorwaarden?: boolean } = {}): Promise<Buffer> {
+  const document = await renderOrderZonderVoorwaarden(input)
+  return opties.voorwaarden === false ? document : voegVoorwaardenToe(document)
+}
+
+async function renderOrderZonderVoorwaarden(input: OrderRenderInput): Promise<Buffer> {
   // Meubel (configurator 2.0): eigen document. unitPrice is hier al de nettoprijs
   // per stuk; dealerkorting en staffel bestaan bij meubels niet.
   const meubel = leesMeubel(input.config.options)

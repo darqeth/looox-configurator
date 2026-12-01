@@ -1,7 +1,7 @@
 import React from 'react'
 import { meubelExtraPrijs } from '@/lib/meubel-opslag'
 import { Document, Page, View, Text, Image, StyleSheet, Svg, Rect, Line, Ellipse, Polygon, Circle, G, Text as SvgText } from '@react-pdf/renderer'
-import { basisStijl, FONT, INK, MUTED, PdfKop, PdfBlokken, PdfTitel, PdfMeta, PdfVoet, PdfBijlageKop, LOOOX_AFZENDER } from './stijl'
+import { basisStijl, FONT, INK, MUTED, PdfKop, PdfBlokken, PdfTitel, PdfMeta, PdfVoet, PdfBijlageKop, LOOOX_AFZENDER, LOOOX_VOET, LOOOX_BEDRIJFSGEGEVENS } from './stijl'
 import { formatDate } from './helpers'
 import { formatMm, formatPct, getLadeBreedtes, getMeubelOrderOpbouw, indelingLabel, indelingTekst, kleurLabel, meubelAfmeting, meubelOptiesTekst, waskomTekst, SOLID_KLEUR_LABEL } from '@/lib/meubel-config'
 import type { OpgeslagenMeubel } from '@/lib/meubel-opslag'
@@ -210,7 +210,7 @@ export default function MeubelDocument({
   const inclBtw = Math.round((subtotaal + btw) * 100) / 100
   // Order: bruto, korting en netto, net als bij spiegels. Bruto volgt uit de factor van de offerte.
   const opbouw = getMeubelOrderOpbouw(Math.round(unitPrice * 100), meubel.factor, meubelExtraPrijs(meubel))
-  const footerLinks = isOrder ? 'LoooX B.V.  ·  Tailor-Made  ·  info@looox.nl' : [dealer.company ?? dealer.name, dealer.email].filter(Boolean).join('  ·  ')
+  const footerLinks = isOrder ? LOOOX_VOET : [dealer.company ?? dealer.name, dealer.email].filter(Boolean).join('  ·  ')
   const footerRechts = isOrder ? `${docTitle} ${orderNumber ?? ''}`.trim() : `Offerte ${projectName ?? ''}`.trim()
 
   const uitsparingen = meubel.tekenwijze === 'module' && meubel.gatenContext ? gatenTabel(meubel.gaten, meubel.gatenContext) : []
@@ -377,7 +377,7 @@ export default function MeubelDocument({
           </Text>
         )}
 
-        <PdfVoet links={footerLinks} rechts={footerRechts} />
+        <PdfVoet links={footerLinks} gegevens={isOrder ? LOOOX_BEDRIJFSGEGEVENS : undefined} rechts={footerRechts} />
       </Page>
 
       {/* Bijlage: maattekening voor de uitsparingen */}
@@ -386,7 +386,7 @@ export default function MeubelDocument({
           <PdfBijlageKop titel="Bijlage maattekening uitsparingen" sub={projectName} />
           {/* eslint-disable-next-line jsx-a11y/alt-text */}
           <Image src={attachmentUrl} style={{ width: 515, height: 690, objectFit: 'contain' }} />
-          <PdfVoet links={footerLinks} rechts={`${footerRechts}  ·  Bijlage`} />
+          <PdfVoet links={footerLinks} gegevens={isOrder ? LOOOX_BEDRIJFSGEGEVENS : undefined} rechts={`${footerRechts}  ·  Bijlage`} />
         </Page>
       )}
     </Document>

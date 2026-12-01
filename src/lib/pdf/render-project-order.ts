@@ -3,7 +3,7 @@ import type { DocumentProps } from '@react-pdf/renderer'
 import React from 'react'
 import ProjectVoorblad from './project-voorblad'
 import { renderOrderPDF } from './render-order'
-import { voegPdfsSamen } from './samenvoegen'
+import { voegPdfsSamen, voegVoorwaardenToe } from './samenvoegen'
 import type { ConfigOptions } from './helpers'
 import { projectRegel, type ProjectConfigRij, type ProjectRegel } from '@/lib/project'
 
@@ -68,7 +68,7 @@ export async function renderProjectOrderPdf(input: {
       quantity: r.quantity,
       notes: input.notes,
       attachmentUrl: (opts.attachmentUrl as string | null) ?? null,
-    }))
+    }, { voorwaarden: false }))
   }
-  return voegPdfsSamen([voorblad, ...perRegel])
+  return voegVoorwaardenToe(await voegPdfsSamen([voorblad, ...perRegel]))
 }

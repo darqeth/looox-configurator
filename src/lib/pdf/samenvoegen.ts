@@ -1,4 +1,5 @@
 import { PDFDocument } from 'pdf-lib'
+import { VOORWAARDEN_PDF_BASE64 } from './voorwaarden-data'
 
 /** Voegt losse PDF's samen tot één document, in de gegeven volgorde. */
 export async function voegPdfsSamen(buffers: (Buffer | Uint8Array)[]): Promise<Buffer> {
@@ -9,6 +10,19 @@ export async function voegPdfsSamen(buffers: (Buffer | Uint8Array)[]): Promise<B
     paginas.forEach((p) => doel.addPage(p))
   }
   return Buffer.from(await doel.save())
+}
+
+/**
+ * Hangt de algemene voorwaarden van LoooX als laatste pagina achter een offerte of order.
+ * Mislukt dat, dan blijft het document zoals het was.
+ */
+export async function voegVoorwaardenToe(document: Buffer): Promise<Buffer> {
+  try {
+    return await voegPdfsSamen([document, Buffer.from(VOORWAARDEN_PDF_BASE64, 'base64')])
+  } catch (e) {
+    console.error('[pdf-voorwaarden] toevoegen mislukt', e)
+    return document
+  }
 }
 
 /** Begint het bestand als een PDF? De bestandsnaam zegt niet altijd wat erin zit. */

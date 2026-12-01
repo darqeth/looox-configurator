@@ -5,7 +5,7 @@ import React from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { offerteDealerVoor, pdfResponseHeaders, renderOfferteBuffer } from '@/lib/pdf/render-offerte'
 import ProjectVoorblad from '@/lib/pdf/project-voorblad'
-import { voegPdfsSamen } from '@/lib/pdf/samenvoegen'
+import { voegPdfsSamen, voegVoorwaardenToe } from '@/lib/pdf/samenvoegen'
 import { isUuid, offerteNummer, projectKop, projectRegel } from '@/lib/project'
 
 // Projectofferte: voorblad met alle regels en het totaal, daarna de bestaande
@@ -42,9 +42,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 
   // Na elkaar in plaats van tegelijk: react-pdf en sharp gebruiken veel geheugen per document
   const perRegel: Buffer[] = []
-  for (const config of configs) perRegel.push(await renderOfferteBuffer(supabase, config, dealer))
+  for (const config of configs) perRegel.push(await renderOfferteBuffer(supabase, config, dealer, { voorwaarden: false }))
 
-  const buffer = await voegPdfsSamen([voorblad, ...perRegel])
+  const buffer = await voegVoorwaardenToe(await voegPdfsSamen([voorblad, ...perRegel]))
   const safeName = kop.naam.replace(/[^a-z0-9\-_]/gi, '-')
   return new NextResponse(new Uint8Array(buffer), {
     status: 200,

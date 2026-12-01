@@ -29,8 +29,10 @@ Font.register({
 Font.registerHyphenationCallback((woord) => [woord])
 
 // Afzender en voettekst van documenten die LoooX zelf verstuurt (orders)
-export const LOOOX_AFZENDER = ['LoooX B.V.', 'Maagdenburgstraat 8', '7421 ZB Deventer', 'info@looox.nl']
-export const LOOOX_VOET = 'LoooX B.V.  ·  Spiegel op maat  ·  info@looox.nl'
+export const LOOOX_AFZENDER = ['LoooX B.V.', 'Maagdenburgstraat 8', '7421 ZB Deventer', 'info@looox.eu']
+export const LOOOX_VOET = 'LoooX B.V.  ·  Maagdenburgstraat 8, 7421 ZB Deventer  ·  info@looox.eu'
+/** Tweede regel van de voettekst op documenten van LoooX zelf */
+export const LOOOX_BEDRIJFSGEGEVENS = 'BTW nr. NL.818 859 738 B01  ·  KvK nr. 08167193  ·  Rabobank NL75 RABO 0109 2613 48  ·  BIC RABONL2U'
 
 const DUN = 0.75
 const kapitaal = { fontSize: 6.5, fontWeight: 500, color: MUTED, letterSpacing: 1.1, textTransform: 'uppercase' } as const
@@ -150,11 +152,14 @@ export function PdfMeta({ items }: { items: ([string, string | number | null | u
   )
 }
 
-/** Voettekst op elke pagina, met paginanummer rechts. */
-export function PdfVoet({ links, rechts }: { links: string; rechts?: string }) {
+/** Voettekst op elke pagina, met paginanummer rechts. gegevens: tweede regel met btw, KvK en bank. */
+export function PdfVoet({ links, rechts, gegevens }: { links: string; rechts?: string; gegevens?: string }) {
   return (
-    <View style={basisStijl.footer} fixed>
-      <Text style={basisStijl.footerText}>{links}</Text>
+    <View style={gegevens ? [basisStijl.footer, { bottom: 18 }] : basisStijl.footer} fixed>
+      <View>
+        <Text style={basisStijl.footerText}>{links}</Text>
+        {gegevens ? <Text style={[basisStijl.footerText, { marginTop: 2.5 }]}>{gegevens}</Text> : null}
+      </View>
       <Text style={basisStijl.footerText} render={({ pageNumber, totalPages }) => `${rechts ? `${rechts}  ·  ` : ''}${pageNumber} / ${totalPages}`} />
     </View>
   )

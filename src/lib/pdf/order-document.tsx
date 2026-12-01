@@ -9,7 +9,7 @@ import {
   StyleSheet,
 } from '@react-pdf/renderer'
 import { PdfMirrorPreview } from './mirror-preview'
-import { basisStijl, INK, MUTED, PdfKop, PdfBlokken, PdfTitel, PdfMeta, PdfVoet, PdfBijlageKop, LOOOX_AFZENDER, LOOOX_VOET } from './stijl'
+import { basisStijl, INK, MUTED, PdfKop, PdfBlokken, PdfTitel, PdfMeta, PdfVoet, PdfBijlageKop, LOOOX_AFZENDER, LOOOX_VOET, LOOOX_BEDRIJFSGEGEVENS } from './stijl'
 import { getStaffelKorting } from '@/lib/projectspiegel-config'
 import { MMS, addEuro, calcMmsBruto, calcMmsNetto, clampMmsQuantity, isMmsAllowed, resolveMmsUnitPrice } from '@/lib/mms'
 
@@ -277,7 +277,7 @@ export default function OrderDocument({
         )}
 
         {/* Footer */}
-        <PdfVoet links={LOOOX_VOET} rechts={orderNumber} />
+        <PdfVoet links={LOOOX_VOET} gegevens={LOOOX_BEDRIJFSGEGEVENS} rechts={orderNumber} />
 
       </Page>
 
@@ -290,7 +290,7 @@ export default function OrderDocument({
             src={attachmentUrl}
             style={{ width: 515, height: 690, objectFit: 'contain' }}
           />
-          <PdfVoet links={LOOOX_VOET} rechts={`${orderNumber}  ·  Bijlage maattekening`} />
+          <PdfVoet links={LOOOX_VOET} gegevens={LOOOX_BEDRIJFSGEGEVENS} rechts={`${orderNumber}  ·  Bijlage maattekening`} />
         </Page>
       )}
 

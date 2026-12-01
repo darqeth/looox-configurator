@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { isAdminOrSubAdmin } from '@/lib/company-utils'
 import { renderToBuffer } from '@react-pdf/renderer'
 import type { DocumentProps } from '@react-pdf/renderer'
 import React from 'react'
@@ -17,24 +19,30 @@ export async function GET(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return new NextResponse('Unauthorized', { status: 401 })
 
-  // Fetch configuration — RLS regelt toegang (eigen configs + bedrijfscollega's)
-  const { data: config, error } = await supabase
+  // Beheerders van LoooX (admin en tussenbeheerder) mogen de offerte van elke klant
+  // ophalen; voor alle anderen regelt RLS de toegang (eigen configs + bedrijfscollega's)
+  const staff = await isAdminOrSubAdmin(supabase, user.id)
+  const db = staff ? createAdminClient() : supabase
+
+  const { data: config, error } = await db
     .from('configurations')
-    .select('id, name, article_number, width, height, total_price, selected_options, created_at')
+    .select('id, user_id, name, article_number, width, height, total_price, selected_options, created_at')
     .eq('id', id)
     .single()
 
   if (error || !config) return new NextResponse('Not found', { status: 404 })
 
-  // Fetch dealer profile
-  const { data: profile } = await supabase
+  // Afzender van de offerte. Kijkt een beheerder mee bij een klant, dan staat de
+  // klant zelf erop en niet het bedrijf van de beheerder.
+  const vanKlant = staff && !!config.user_id && config.user_id !== user.id
+  const { data: profile } = await db
     .from('profiles')
-    .select('full_name, company, phone, address, shipping_address')
-    .eq('id', user.id)
+    .select('full_name, company, email, phone, address, shipping_address')
+    .eq('id', vanKlant ? config.user_id : user.id)
     .single()
 
   // Aangevinkt sfeerbeeld voor deze configuratie (besluit V3, exclusief)
-  const { data: viz } = await supabase
+  const { data: viz } = await db
     .from('visualisations')
     .select('image_path')
     .eq('configuration_id', id)
@@ -63,7 +71,7 @@ export async function GET(
     dealer: {
       name: profile?.full_name ?? null,
       company: profile?.company ?? null,
-      email: user.email ?? '',
+      email: (vanKlant ? profile?.email : user.email) ?? '',
       phone: profile?.phone ?? null,
       address: profile?.address ?? null,
       shippingAddress: (profile as { shipping_address?: string | null } | null)?.shipping_address ?? null,

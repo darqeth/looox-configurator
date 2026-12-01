@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { isAdminOrSubAdmin } from '@/lib/company-utils'
 import { buildOrderPDFResponse } from '../../_shared'
 
 export async function GET(
@@ -13,7 +15,11 @@ export async function GET(
   if (!user) return new NextResponse('Unauthorized', { status: 401 })
 
   // RLS regelt toegang — geen user_id filter nodig voor collega-ondersteuning
-  const { data: order, error } = await supabase
+  // Beheerders van LoooX (admin en tussenbeheerder) lezen via de service-role client:
+  // RLS geeft een tussenbeheerder alleen de orders van zijn eigen bedrijf.
+  const db = await isAdminOrSubAdmin(supabase, user.id) ? createAdminClient() : supabase
+
+  const { data: order, error } = await db
     .from('orders')
     .select(`
       id,
@@ -45,9 +51,9 @@ export async function GET(
   const bestellerId = (order as { user_id?: string }).user_id ?? user.id
   let bestellerEmail = user.email ?? ''
   if (bestellerId !== user.id) {
-    const { data: besteller } = await supabase.from('profiles').select('email').eq('id', bestellerId).maybeSingle()
+    const { data: besteller } = await db.from('profiles').select('email').eq('id', bestellerId).maybeSingle()
     bestellerEmail = besteller?.email ?? ''
   }
 
-  return buildOrderPDFResponse(supabase, bestellerId, bestellerEmail, order)
+  return buildOrderPDFResponse(db, bestellerId, bestellerEmail, order)
 }

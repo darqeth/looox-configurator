@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminOrSubAdmin } from '@/lib/company-utils'
 import { redirect } from 'next/navigation'
 import { AdminConfiguratiesList, type AdminOrder, type BeheerItem } from './admin-configuraties-list'
@@ -23,8 +24,12 @@ export default async function AdminConfiguratiePage({
 
   const { status } = await searchParams
 
+  // Via de service-role client: RLS laat een tussenbeheerder alleen zijn eigen
+  // bedrijf zien, terwijl hij hier juist bij alle klanten moet kunnen meekijken.
+  // De toegang is hierboven al gecontroleerd.
+  const db = createAdminClient()
   const [{ data: orders }, { data: configs }] = await Promise.all([
-    supabase
+    db
       .from('orders')
       .select(`
         id,
@@ -42,7 +47,7 @@ export default async function AdminConfiguratiePage({
       .order('created_at', { ascending: false })
       .limit(500), // TODO: pagination
     // Alle configuraties behalve die van de ingelogde beheerder
-    supabase
+    db
       .from('configurations')
       .select(`
         id, name, article_number, total_price, status, created_at, updated_at,

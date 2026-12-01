@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { leesClientVoor } from '@/lib/supabase/beheer'
 import { renderProjectOrderPdf } from '@/lib/pdf/render-project-order'
 import { pdfResponseHeaders } from '@/lib/pdf/render-offerte'
 import { projectKop } from '@/lib/project'
@@ -15,7 +16,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ gro
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return new NextResponse('Unauthorized', { status: 401 })
 
-  const { data: orders } = await supabase
+  // Beheerders van LoooX lezen bij alle klanten mee, zie leesClientVoor
+  const db = await leesClientVoor(supabase, user.id)
+
+  const { data: orders } = await db
     .from('orders')
     .select('id, user_id, order_number, quantity, unit_price, total_price, status, notes, created_at, configurations(id, name, article_number, width, height, total_price, status, selected_options)')
     .eq('order_group', groep)
@@ -23,7 +27,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ gro
   if (!orders || orders.length === 0) return new NextResponse('Not found', { status: 404 })
 
   const bestellerId = orders[0].user_id as string
-  const { data: profile } = await supabase
+  const { data: profile } = await db
     .from('profiles')
     .select('full_name, email, company, phone, address, shipping_address, korting')
     .eq('id', bestellerId)

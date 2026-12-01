@@ -61,13 +61,15 @@ export async function zetOpBesteldViaGroothandel(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user || !await isAdminOrSubAdmin(supabase, user.id)) return { success: false, error: 'Geen toegang' }
 
-  // Lezen met de eigen sessie: wat de beheerder niet mag zien, kan hij ook niet bestellen
-  const { data: config } = await supabase.from('configurations').select(CONFIG_KOLOMMEN).eq('id', configId).maybeSingle<ConfigRij>()
+  // Lezen via de service-role client: admin en tussenbeheerder werken voor alle klanten,
+  // RLS geeft een tussenbeheerder alleen zijn eigen bedrijf. Toegang is hierboven gecontroleerd.
+  const admin = createAdminClient()
+  const { data: config } = await admin.from('configurations').select(CONFIG_KOLOMMEN).eq('id', configId).maybeSingle<ConfigRij>()
   if (!config) return { success: false, error: 'Configuratie niet gevonden' }
 
   let projectRegels: ConfigRij[] = []
   if (config.project_id) {
-    const { data } = await supabase.from('configurations').select(CONFIG_KOLOMMEN).eq('project_id', config.project_id).order('created_at').returns<ConfigRij[]>()
+    const { data } = await admin.from('configurations').select(CONFIG_KOLOMMEN).eq('project_id', config.project_id).order('created_at').returns<ConfigRij[]>()
     projectRegels = data ?? []
   }
   const keuze = kiesGroothandelRegels(config, projectRegels)
@@ -77,7 +79,6 @@ export async function zetOpBesteldViaGroothandel(
 
   // De order komt op naam van de eigenaar van de configuratie; bij een project die van de oudste regel
   const eigenaarId = configs[0].user_id
-  const admin = createAdminClient()
 
   const { data: bestaand } = await admin.from('orders').select('id').in('configuration_id', configIds).limit(1)
   if (bestaand && bestaand.length > 0) return { success: false, error: 'Voor deze configuratie bestaat al een bestelling' }

@@ -244,14 +244,17 @@ export async function updateOrderStatus(
   const { data: { user } } = await supabase.auth.getUser()
   if (!user || !await isAdminOrSubAdmin(supabase, user.id)) return { success: false, error: 'Geen toegang' }
 
+  // Lezen via de service-role client: een tussenbeheerder mag via RLS de order en het
+  // profiel van een ander bedrijf niet zien, en dan bleef de statusmail achterwege.
+  const admin = createAdminClient()
+
   // Haal order op voor e-mail (voor de update, zodat we user_id hebben)
-  const { data: order } = await supabase
+  const { data: order } = await admin
     .from('orders')
     .select('order_number, user_id')
     .eq('id', orderId)
     .single()
 
-  const admin = createAdminClient()
   const { error } = await admin.from('orders').update({ status }).eq('id', orderId)
   if (error) return { success: false, error: error.message }
 
@@ -260,7 +263,7 @@ export async function updateOrderStatus(
 
   // Status e-mail naar dealer (niet bij pending — dat is de initiële status)
   if (status !== 'pending' && order?.user_id) {
-    const { data: profile } = await supabase
+    const { data: profile } = await admin
       .from('profiles')
       .select('full_name, email')
       .eq('id', order.user_id)
@@ -326,7 +329,8 @@ export async function setControleVereist(
   revalidatePath('/admin/configuraties')
   revalidatePath('/bestellingen')
 
-  const { data: profile } = await supabase
+  // Ook via de service-role client, zie updateOrderStatus
+  const { data: profile } = await adminClient
     .from('profiles')
     .select('full_name, email')
     .eq('id', order.user_id)

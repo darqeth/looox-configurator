@@ -9,7 +9,7 @@ import {
   StyleSheet,
 } from '@react-pdf/renderer'
 import { PdfMirrorPreview } from './mirror-preview'
-import { PdfLogo } from './pdf-logo'
+import { basisStijl, INK, MUTED, PdfKop, PdfBlokken, PdfTitel, PdfMeta, PdfVoet, PdfBijlageKop, LOOOX_AFZENDER, LOOOX_VOET } from './stijl'
 import { getStaffelKorting } from '@/lib/projectspiegel-config'
 import { MMS, addEuro, calcMmsBruto, calcMmsNetto, clampMmsQuantity, isMmsAllowed, resolveMmsUnitPrice } from '@/lib/mms'
 
@@ -39,197 +39,11 @@ import {
 } from './helpers'
 
 
-const BRAND = '#3D6B4F'
-const BRAND_LIGHT = '#EAF0EC'
-const GRAY = '#6B7280'
-const DARK = '#111827'
-const DIVIDER = '#E5E7EB'
+// Kleuren en opmaak komen uit de gedeelde huisstijl (stijl.tsx)
+const BRAND = INK
+const GRAY = MUTED
 
-const styles = StyleSheet.create({
-  page: {
-    fontFamily: 'Helvetica',
-    fontSize: 9,
-    color: DARK,
-    padding: 40,
-    backgroundColor: '#FFFFFF',
-  },
-
-  // Header
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14,
-    paddingBottom: 10,
-    borderBottomWidth: 2,
-    borderBottomColor: BRAND,
-  },
-  logo: {
-    fontSize: 20,
-    fontFamily: 'Helvetica-Bold',
-    color: BRAND,
-    letterSpacing: 2,
-  },
-  headerRight: {
-    alignItems: 'flex-end',
-  },
-  docTitle: {
-    fontSize: 14,
-    fontFamily: 'Helvetica-Bold',
-    color: DARK,
-    marginBottom: 4,
-  },
-  headerMeta: {
-    fontSize: 8,
-    color: GRAY,
-    marginTop: 2,
-  },
-
-  // Section
-  section: {
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 7.5,
-    fontFamily: 'Helvetica-Bold',
-    color: BRAND,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    marginBottom: 6,
-  },
-  sectionBox: {
-    backgroundColor: BRAND_LIGHT,
-    borderRadius: 4,
-    padding: 10,
-  },
-
-  // Two columns
-  row2: {
-    flexDirection: 'row',
-    gap: 16,
-    marginBottom: 12,
-  },
-  col: {
-    flex: 1,
-  },
-
-  // Info rows
-  infoRow: {
-    flexDirection: 'row',
-    marginBottom: 4,
-  },
-  infoLabel: {
-    width: 110,
-    color: GRAY,
-    fontSize: 8.5,
-  },
-  infoValue: {
-    flex: 1,
-    fontSize: 8.5,
-    fontFamily: 'Helvetica-Bold',
-  },
-
-  // Specs table
-  table: {
-    borderWidth: 1,
-    borderColor: DIVIDER,
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  tableRow: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: DIVIDER,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  tableRowLast: {
-    flexDirection: 'row',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  tableLabel: {
-    width: 130,
-    color: GRAY,
-    fontSize: 8.5,
-  },
-  tableValue: {
-    flex: 1,
-    fontSize: 8.5,
-  },
-
-  // Pricing box
-  pricingBox: {
-    backgroundColor: BRAND_LIGHT,
-    borderRadius: 4,
-    padding: 12,
-    marginTop: 4,
-  },
-  pricingRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 4,
-  },
-  pricingLabel: {
-    color: GRAY,
-    fontSize: 8.5,
-  },
-  pricingValue: {
-    fontSize: 8.5,
-  },
-  pricingDivider: {
-    borderTopWidth: 1,
-    borderTopColor: BRAND,
-    marginVertical: 6,
-  },
-  totalLabel: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 10,
-    color: DARK,
-  },
-  totalValue: {
-    fontFamily: 'Helvetica-Bold',
-    fontSize: 12,
-    color: BRAND,
-  },
-  vatNote: {
-    fontSize: 7.5,
-    color: GRAY,
-    marginTop: 3,
-    textAlign: 'right',
-  },
-
-  // Notes
-  notesBox: {
-    borderWidth: 1,
-    borderColor: DIVIDER,
-    borderRadius: 4,
-    padding: 10,
-    marginTop: 4,
-  },
-  notesText: {
-    fontSize: 8.5,
-    color: DARK,
-    lineHeight: 1.5,
-  },
-
-  // Footer
-  footer: {
-    position: 'absolute',
-    bottom: 28,
-    left: 40,
-    right: 40,
-    borderTopWidth: 1,
-    borderTopColor: DIVIDER,
-    paddingTop: 8,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  footerText: {
-    fontSize: 7.5,
-    color: GRAY,
-  },
-})
+const styles = StyleSheet.create({ ...basisStijl })
 
 export type OrderDocumentProps = {
   orderNumber: string
@@ -303,91 +117,22 @@ export default function OrderDocument({
     >
       <Page size="A4" style={styles.page}>
 
-        {/* Logo gecentreerd bovenaan */}
-        <View style={{ alignItems: 'center', marginBottom: 4 }}>
-          <PdfLogo />
-        </View>
+        <PdfKop afzender={LOOOX_AFZENDER} />
 
-        {/* Header */}
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.headerMeta}>{isProject ? 'Projectspiegel' : 'Spiegel op maat'}</Text>
-          </View>
-          <View style={styles.headerRight}>
-            <Text style={styles.docTitle}>{docTitle}</Text>
-            <Text style={styles.headerMeta}>Datum: {formatDate(orderDate)}</Text>
-            <Text style={styles.headerMeta}>Status: {STATUS_NL[status] ?? status}</Text>
-          </View>
-        </View>
+        <PdfBlokken blokken={[
+          { kop: 'Dealer', regels: [dealer.company ?? dealer.name ?? '—', dealer.company ? dealer.name : null, formatAddress(dealer.address), dealer.email, dealer.phone] },
+          dealer.shippingAddress ? { kop: 'Afleveradres', regels: [formatAddress(dealer.shippingAddress)] } : null,
+        ]} />
 
-        {/* Dealer + Config info naast elkaar */}
-        <View style={styles.row2}>
-          <View style={styles.col}>
-            <Text style={styles.sectionTitle}>Dealer</Text>
-            <View style={styles.sectionBox}>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Bedrijf</Text>
-                <Text style={styles.infoValue}>{dealer.company ?? '—'}</Text>
-              </View>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Naam</Text>
-                <Text style={styles.infoValue}>{dealer.name ?? '—'}</Text>
-              </View>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>E-mail</Text>
-                <Text style={styles.infoValue}>{dealer.email}</Text>
-              </View>
-              {dealer.phone && (
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Telefoon</Text>
-                  <Text style={styles.infoValue}>{dealer.phone}</Text>
-                </View>
-              )}
-              {dealer.address && (
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Adres</Text>
-                  <Text style={styles.infoValue}>{formatAddress(dealer.address)}</Text>
-                </View>
-              )}
-              {dealer.shippingAddress && (
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Afleveradres</Text>
-                  <Text style={styles.infoValue}>{formatAddress(dealer.shippingAddress)}</Text>
-                </View>
-              )}
-            </View>
-          </View>
-
-          <View style={styles.col}>
-            <Text style={styles.sectionTitle}>Project</Text>
-            <View style={styles.sectionBox}>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>{nummerLabel}</Text>
-                <Text style={styles.infoValue}>{orderNumber}</Text>
-              </View>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Projectnaam</Text>
-                <Text style={styles.infoValue}>{config.name ?? '—'}</Text>
-              </View>
-              {opts.reference && (
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Referentie</Text>
-                  <Text style={styles.infoValue}>{opts.reference}</Text>
-                </View>
-              )}
-              {articleNumber && (
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Artikelnummer</Text>
-                  <Text style={styles.infoValue}>{articleNumber}</Text>
-                </View>
-              )}
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Aantal</Text>
-                <Text style={styles.infoValue}>{quantity}×</Text>
-              </View>
-            </View>
-          </View>
-        </View>
+        <PdfTitel titel={docTitle} naam={config.name} />
+        <PdfMeta items={[
+          [nummerLabel, orderNumber],
+          ['Datum', formatDate(orderDate)],
+          ['Status', STATUS_NL[status] ?? status],
+          articleNumber ? ['Artikelnummer', articleNumber] : null,
+          ['Aantal', `${quantity}×`],
+          ['Uw referentie', opts.reference || '—'],
+        ]} />
 
         {/* Spiegel preview */}
         <View style={[styles.section, { alignItems: 'center' }]}>
@@ -532,32 +277,20 @@ export default function OrderDocument({
         )}
 
         {/* Footer */}
-        <View style={styles.footer} fixed>
-          <Text style={styles.footerText}>LoooX - Spiegel op maat - info@looox.nl</Text>
-          <Text style={styles.footerText}>{orderNumber} - {formatDate(orderDate)}</Text>
-        </View>
+        <PdfVoet links={LOOOX_VOET} rechts={orderNumber} />
 
       </Page>
 
       {/* Bijlage: maattekening schuine zijden */}
       {attachmentUrl && (
         <Page size="A4" style={styles.page}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <PdfLogo />
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text style={{ fontSize: 11, fontFamily: 'Helvetica-Bold', color: DARK }}>Bijlage - Maattekening</Text>
-              <Text style={{ fontSize: 8, color: GRAY, marginTop: 2 }}>{orderNumber} - {config.name ?? ''}</Text>
-            </View>
-          </View>
+          <PdfBijlageKop titel="Bijlage maattekening" sub={`${orderNumber} · ${config.name ?? ''}`} />
           {/* eslint-disable-next-line jsx-a11y/alt-text */}
           <Image
             src={attachmentUrl}
             style={{ width: 515, height: 690, objectFit: 'contain' }}
           />
-          <View style={styles.footer} fixed>
-            <Text style={styles.footerText}>LoooX - Spiegel op maat - info@looox.nl</Text>
-            <Text style={styles.footerText}>{orderNumber} - Bijlage maattekening</Text>
-          </View>
+          <PdfVoet links={LOOOX_VOET} rechts={`${orderNumber}  ·  Bijlage maattekening`} />
         </Page>
       )}
 

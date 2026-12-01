@@ -1,7 +1,7 @@
 import React from 'react'
 import { meubelExtraPrijs } from '@/lib/meubel-opslag'
 import { Document, Page, View, Text, Image, StyleSheet, Svg, Rect, Line, Ellipse, Polygon, Circle, G, Text as SvgText } from '@react-pdf/renderer'
-import { PdfLogo } from './pdf-logo'
+import { basisStijl, FONT, INK, MUTED, PdfKop, PdfBlokken, PdfTitel, PdfMeta, PdfVoet, PdfBijlageKop, LOOOX_AFZENDER } from './stijl'
 import { formatDate } from './helpers'
 import { formatMm, formatPct, getLadeBreedtes, getMeubelOrderOpbouw, indelingLabel, indelingTekst, kleurLabel, meubelAfmeting, meubelOptiesTekst, waskomTekst, SOLID_KLEUR_LABEL } from '@/lib/meubel-config'
 import type { OpgeslagenMeubel } from '@/lib/meubel-opslag'
@@ -12,57 +12,18 @@ import { gatenTabel, spiegelGlans, tekenGaten, tekenIndeling, tekenKast, tekenKo
 //   order:   orderbevestiging voor dealer en LoooX, met de nettoprijs
 // Een meubel op aanvraag heeft in beide varianten geen prijs.
 
-const BRAND = '#3D6B4F'
-const BRAND_LIGHT = '#EAF0EC'
-const GRAY = '#6B7280'
-const DARK = '#111827'
-const DIVIDER = '#E5E7EB'
+// Kleuren en opmaak komen uit de gedeelde huisstijl (stijl.tsx)
+const GRAY = MUTED
+const DARK = INK
 
 const styles = StyleSheet.create({
-  page: { fontFamily: 'Helvetica', fontSize: 9, color: DARK, padding: 40, backgroundColor: '#FFFFFF' },
-  header: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start',
-    marginBottom: 10, paddingBottom: 8, borderBottomWidth: 2, borderBottomColor: BRAND,
-  },
-  companyName: { fontSize: 16, fontFamily: 'Helvetica-Bold', color: DARK, marginBottom: 3 },
-  companyDetails: { fontSize: 8, color: GRAY, marginTop: 1 },
-  headerRight: { alignItems: 'flex-end' },
-  docTitle: { fontSize: 14, fontFamily: 'Helvetica-Bold', color: DARK, marginBottom: 4 },
-  headerMeta: { fontSize: 8, color: GRAY, marginTop: 2 },
-  section: { marginBottom: 9 },
-  sectionTitle: {
-    fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: BRAND, letterSpacing: 1,
-    textTransform: 'uppercase', marginBottom: 6,
-  },
-  sectionBox: { backgroundColor: BRAND_LIGHT, borderRadius: 4, padding: 10 },
-  row2: { flexDirection: 'row', gap: 16, marginBottom: 12 },
-  col: { flex: 1 },
-  infoRow: { flexDirection: 'row', marginBottom: 4 },
-  infoLabel: { width: 90, color: GRAY, fontSize: 8.5 },
-  infoValue: { flex: 1, fontSize: 8.5, fontFamily: 'Helvetica-Bold' },
-  table: { borderWidth: 1, borderColor: DIVIDER, borderRadius: 4, overflow: 'hidden' },
-  tableRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: DIVIDER, paddingHorizontal: 10, paddingVertical: 4.5 },
-  tableRowLast: { flexDirection: 'row', paddingHorizontal: 10, paddingVertical: 4.5 },
-  tableLabel: { width: 130, color: GRAY, fontSize: 8.5 },
-  tableValue: { flex: 1, fontSize: 8.5 },
-  pricingBox: { backgroundColor: BRAND_LIGHT, borderRadius: 4, padding: 10 },
-  pricingRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 },
-  pricingLabel: { color: GRAY, fontSize: 8.5 },
-  pricingValue: { fontSize: 8.5 },
-  pricingDivider: { borderTopWidth: 1, borderTopColor: BRAND, marginVertical: 8 },
-  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  totalLabel: { fontFamily: 'Helvetica-Bold', fontSize: 10, color: DARK },
-  totalValue: { fontFamily: 'Helvetica-Bold', fontSize: 14, color: BRAND },
-  notesBox: { borderWidth: 1, borderColor: DIVIDER, borderRadius: 4, padding: 10 },
-  notesText: { fontSize: 8.5, color: DARK, lineHeight: 1.5 },
-  // Voorwaarden als losse tekst zonder kader: zo past de offerte met zes specificatieregels en een opmerking op één pagina
+  ...basisStijl,
+  // Compacter dan de spiegeldocumenten: tekening, specificatie en prijs moeten op één pagina passen
+  section: { marginBottom: 10 },
+  tableRow: { ...basisStijl.tableRow, paddingVertical: 4.5 },
+  tableRowLast: { ...basisStijl.tableRowLast, paddingVertical: 4.5 },
   noticeText: { fontSize: 7.5, color: GRAY, lineHeight: 1.5 },
   caption: { fontSize: 7.5, color: GRAY, marginTop: 4, textAlign: 'center' },
-  footer: {
-    position: 'absolute', bottom: 28, left: 40, right: 40, borderTopWidth: 1, borderTopColor: DIVIDER,
-    paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between',
-  },
-  footerText: { fontSize: 7.5, color: GRAY },
 })
 
 const STATUS_NL: Record<string, string> = {
@@ -125,7 +86,7 @@ function PdfMeubelTekening({ meubel }: { meubel: OpgeslagenMeubel }) {
   const rijH = (onder - boven) / model.rijen
   const lijn = { stroke: '#26282B', strokeWidth: 1 }
   const maat = { stroke: GRAY, strokeWidth: 0.6 }
-  const tekst = { fontSize: 8, fill: DARK, fontFamily: 'Helvetica' }
+  const tekst = { fontSize: 8, fill: DARK, fontFamily: FONT }
 
   return (
     <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
@@ -144,7 +105,7 @@ function PdfMeubelTekening({ meubel }: { meubel: OpgeslagenMeubel }) {
                 ? <Ellipse cx={cx} cy={cy} rx={b / 2} ry={h / 2} fill="#EDEAE3" stroke="#26282B" strokeWidth={0.7} />
                 : <Rect x={cx - b / 2} y={cy - h / 2} width={b} height={h} rx={(g.radius ?? 0) * schaal} ry={(g.radius ?? 0) * schaal} fill="#EDEAE3" stroke="#26282B" strokeWidth={0.7} />}
               <Circle cx={cx} cy={cy} r={((g.afvoer ?? 0) / 2) * schaal} fill="#ffffff" stroke="#26282B" strokeWidth={0.5} />
-              {getekend && <SvgText x={cx - b / 2 + 3} y={cy - h / 2 + 8} style={{ ...tekst, fontSize: 6.5, fontFamily: 'Helvetica-Bold' }}>{String(g.nr)}</SvgText>}
+              {getekend && <SvgText x={cx - b / 2 + 3} y={cy - h / 2 + 8} style={{ ...tekst, fontSize: 6.5, fontFamily: FONT, fontWeight: 600 }}>{String(g.nr)}</SvgText>}
             </G>
           )
         }
@@ -154,7 +115,7 @@ function PdfMeubelTekening({ meubel }: { meubel: OpgeslagenMeubel }) {
             <Circle cx={cx} cy={cy} r={r} fill="#ffffff" stroke="#26282B" strokeWidth={0.7} />
             <Line x1={cx - r - 2} y1={cy} x2={cx + r + 2} y2={cy} stroke="#26282B" strokeWidth={0.4} />
             <Line x1={cx} y1={cy - r - 2} x2={cx} y2={cy + r + 2} stroke="#26282B" strokeWidth={0.4} />
-            <SvgText x={cx + r + 3} y={cy - r - 1} style={{ ...tekst, fontSize: 6.5, fontFamily: 'Helvetica-Bold' }}>{String(g.nr)}</SvgText>
+            <SvgText x={cx + r + 3} y={cy - r - 1} style={{ ...tekst, fontSize: 6.5, fontFamily: FONT, fontWeight: 600 }}>{String(g.nr)}</SvgText>
           </G>
         )
       })}
@@ -163,7 +124,7 @@ function PdfMeubelTekening({ meubel }: { meubel: OpgeslagenMeubel }) {
           <Line x1={x + w + 11} y1={yBlad} x2={x + w + 11} y2={yBlad + bladD} {...maat} />
           <Line x1={x + w + 5} y1={yBlad} x2={x + w + 15} y2={yBlad} {...maat} />
           <Line x1={x + w + 5} y1={yBlad + bladD} x2={x + w + 15} y2={yBlad + bladD} {...maat} />
-          <SvgText x={x + w + 17} y={yBlad + bladD / 2 + 3} style={{ ...tekst, fontFamily: 'Helvetica-Bold' }}>{String(model.diepte)}</SvgText>
+          <SvgText x={x + w + 17} y={yBlad + bladD / 2 + 3} style={{ ...tekst, fontFamily: FONT, fontWeight: 600 }}>{String(model.diepte)}</SvgText>
           <SvgText x={x} y={yBlad + bladD + 9} style={{ ...tekst, fontSize: 6.5, fill: GRAY }}>{`Bovenaanzicht${!getekend && bladGaten.length > 0 ? ', plaats waskom indicatief' : getekend && bladGaten.length > 0 ? ', nummers zie tabel Uitsparingen' : ''}`}</SvgText>
         </>
       )}
@@ -193,13 +154,13 @@ function PdfMeubelTekening({ meubel }: { meubel: OpgeslagenMeubel }) {
       <Line x1={x} y1={yMaat - 12} x2={x + w} y2={yMaat - 12} {...maat} />
       <Line x1={x} y1={yMaat - 16} x2={x} y2={yMaat - 5} {...maat} />
       <Line x1={x + w} y1={yMaat - 16} x2={x + w} y2={yMaat - 5} {...maat} />
-      <SvgText x={x + w / 2} y={yMaat - 16} textAnchor="middle" style={{ ...tekst, fontFamily: 'Helvetica-Bold' }}>{String(lengte)}</SvgText>
+      <SvgText x={x + w / 2} y={yMaat - 16} textAnchor="middle" style={{ ...tekst, fontFamily: FONT, fontWeight: 600 }}>{String(lengte)}</SvgText>
 
       {/* Hoogte */}
       <Line x1={x + w + 11} y1={y} x2={x + w + 11} y2={y + h} {...maat} />
       <Line x1={x + w + 5} y1={y} x2={x + w + 15} y2={y} {...maat} />
       <Line x1={x + w + 5} y1={y + h} x2={x + w + 15} y2={y + h} {...maat} />
-      <SvgText x={x + w + 17} y={y + h / 2 + 3} style={{ ...tekst, fontFamily: 'Helvetica-Bold' }}>{String(model.hoogte)}</SvgText>
+      <SvgText x={x + w + 17} y={y + h / 2 + 3} style={{ ...tekst, fontFamily: FONT, fontWeight: 600 }}>{String(model.hoogte)}</SvgText>
 
       {/* Per vak */}
       {!zonderVakken && <Line x1={links} y1={y + h + 11} x2={rechts} y2={y + h + 11} {...maat} />}
@@ -249,8 +210,8 @@ export default function MeubelDocument({
   const inclBtw = Math.round((subtotaal + btw) * 100) / 100
   // Order: bruto, korting en netto, net als bij spiegels. Bruto volgt uit de factor van de offerte.
   const opbouw = getMeubelOrderOpbouw(Math.round(unitPrice * 100), meubel.factor, meubelExtraPrijs(meubel))
-  const footerLinks = isOrder ? 'LoooX' : `${dealer.company ?? dealer.name ?? ''} - ${dealer.email}`
-  const footerRechts = isOrder ? `${docTitle} ${orderNumber ?? ''}` : `Offerte ${projectName ?? ''} - ${today}`
+  const footerLinks = isOrder ? 'LoooX B.V.  ·  Tailor-Made  ·  info@looox.nl' : [dealer.company ?? dealer.name, dealer.email].filter(Boolean).join('  ·  ')
+  const footerRechts = isOrder ? `${docTitle} ${orderNumber ?? ''}`.trim() : `Offerte ${projectName ?? ''}`.trim()
 
   const uitsparingen = meubel.tekenwijze === 'module' && meubel.gatenContext ? gatenTabel(meubel.gaten, meubel.gatenContext) : []
 
@@ -275,70 +236,38 @@ export default function MeubelDocument({
       creator="LoooX Configurator"
     >
       <Page size="A4" style={styles.page}>
-        <View style={{ alignItems: 'center', marginBottom: 4 }}>
-          <PdfLogo />
-        </View>
-
         {isOrder ? (
           <>
-            <View style={styles.header}>
-              <View>
-                <Text style={styles.headerMeta}>Tailor-Made meubel</Text>
-              </View>
-              <View style={styles.headerRight}>
-                <Text style={styles.docTitle}>{docTitle}</Text>
-                <Text style={styles.headerMeta}>Datum: {formatDate(date)}</Text>
-                {status && <Text style={styles.headerMeta}>Status: {STATUS_NL[status] ?? status}</Text>}
-              </View>
-            </View>
-            <View style={styles.row2}>
-              <View style={styles.col}>
-                <Text style={styles.sectionTitle}>Dealer</Text>
-                <View style={styles.sectionBox}>
-                  <Info label="Bedrijf" value={dealer.company ?? '—'} />
-                  <Info label="Naam" value={dealer.name ?? '—'} />
-                  <Info label="E-mail" value={dealer.email} />
-                  {dealer.phone && <Info label="Telefoon" value={dealer.phone} />}
-                  {dealer.address && <Info label="Adres" value={formatAddress(dealer.address)} />}
-                  {dealer.shippingAddress && <Info label="Afleveradres" value={formatAddress(dealer.shippingAddress)} />}
-                </View>
-              </View>
-              <View style={styles.col}>
-                <Text style={styles.sectionTitle}>Project</Text>
-                <View style={styles.sectionBox}>
-                  <Info label={opAanvraag ? 'Offertenummer' : 'Ordernummer'} value={orderNumber ?? '—'} />
-                  <Info label="Projectnaam" value={projectName ?? '—'} />
-                  {meubel.reference && <Info label="Referentie" value={meubel.reference} />}
-                  {articleNumber && <Info label="Artikelnummer" value={articleNumber} />}
-                  <Info label="Aantal" value={`${quantity}×`} />
-                </View>
-              </View>
-            </View>
+            <PdfKop afzender={LOOOX_AFZENDER} />
+            <PdfBlokken blokken={[
+              { kop: 'Dealer', regels: [dealer.company ?? dealer.name ?? '—', dealer.company ? dealer.name : null, dealer.address ? formatAddress(dealer.address) : null, dealer.email, dealer.phone] },
+              dealer.shippingAddress ? { kop: 'Afleveradres', regels: [formatAddress(dealer.shippingAddress)] } : null,
+            ]} />
+            <PdfTitel titel={docTitle} naam={projectName} />
+            <PdfMeta items={[
+              [opAanvraag ? 'Offertenummer' : 'Ordernummer', orderNumber ?? '—'],
+              ['Datum', formatDate(date)],
+              status ? ['Status', STATUS_NL[status] ?? status] : null,
+              articleNumber ? ['Artikelnummer', articleNumber] : null,
+              ['Aantal', `${quantity}×`],
+              ['Uw referentie', meubel.reference || '—'],
+            ]} />
           </>
         ) : (
           <>
-            <View style={styles.header}>
-              <View>
-                <Text style={styles.companyName}>{dealer.company ?? dealer.name ?? 'Uw leverancier'}</Text>
-                {dealer.address && <Text style={styles.companyDetails}>{formatAddress(dealer.address)}</Text>}
-                {dealer.phone && <Text style={styles.companyDetails}>{dealer.phone}</Text>}
-                <Text style={styles.companyDetails}>{dealer.email}</Text>
-              </View>
-              <View style={styles.headerRight}>
-                <Text style={styles.docTitle}>Offerte</Text>
-                <Text style={styles.headerMeta}>Datum: {today}</Text>
-              </View>
-            </View>
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Project</Text>
-              <View style={styles.sectionBox}>
-                {articleNumber && <Info label="Artikelnummer" value={articleNumber} />}
-                <Info label="Projectnaam" value={projectName ?? '—'} />
-                {meubel.reference && <Info label="Referentie" value={meubel.reference} />}
-                <Info label="Geconfigureerd op" value={formatDate(date)} />
-                <Info label="Aantal" value={`${quantity}×`} />
-              </View>
-            </View>
+            <PdfKop afzender={[
+              dealer.company ?? dealer.name ?? 'Uw leverancier',
+              dealer.address ? formatAddress(dealer.address) : null,
+              [dealer.phone, dealer.email].filter(Boolean).join(' · '),
+            ]} />
+            <PdfTitel titel="Offerte" naam={projectName} />
+            <PdfMeta items={[
+              articleNumber ? ['Artikelnummer', articleNumber] : null,
+              ['Datum', today],
+              ['Geconfigureerd op', formatDate(date)],
+              meubel.reference ? ['Referentie', meubel.reference] : null,
+              ['Aantal', `${quantity}×`],
+            ]} />
           </>
         )}
 
@@ -373,7 +302,7 @@ export default function MeubelDocument({
               </View>
               {uitsparingen.map((u, i) => (
                 <View key={u.nr} style={i === uitsparingen.length - 1 ? styles.tableRowLast : styles.tableRow}>
-                  <Text style={{ width: 28, fontSize: 8.5, fontFamily: 'Helvetica-Bold' }}>{String(u.nr)}</Text>
+                  <Text style={{ width: 28, fontSize: 8.5, fontFamily: FONT, fontWeight: 600 }}>{String(u.nr)}</Text>
                   <Text style={{ flex: 2, fontSize: 8.5 }}>{u.soort}</Text>
                   <Text style={{ flex: 1, fontSize: 8.5 }}>{u.x} mm</Text>
                   <Text style={{ flex: 1, fontSize: 8.5 }}>{u.y} mm</Text>
@@ -448,37 +377,19 @@ export default function MeubelDocument({
           </Text>
         )}
 
-        <View style={styles.footer} fixed>
-          <Text style={styles.footerText}>{footerLinks}</Text>
-          <Text style={styles.footerText}>{footerRechts}</Text>
-        </View>
+        <PdfVoet links={footerLinks} rechts={footerRechts} />
       </Page>
 
       {/* Bijlage: maattekening voor de uitsparingen */}
       {attachmentUrl && (
         <Page size="A4" style={styles.page}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <Text style={{ fontSize: 11, fontFamily: 'Helvetica-Bold', color: DARK }}>Bijlage - Maattekening uitsparingen</Text>
-            <Text style={{ fontSize: 8, color: GRAY }}>{projectName ?? ''}</Text>
-          </View>
+          <PdfBijlageKop titel="Bijlage maattekening uitsparingen" sub={projectName} />
           {/* eslint-disable-next-line jsx-a11y/alt-text */}
           <Image src={attachmentUrl} style={{ width: 515, height: 690, objectFit: 'contain' }} />
-          <View style={styles.footer} fixed>
-            <Text style={styles.footerText}>{footerLinks}</Text>
-            <Text style={styles.footerText}>{footerRechts} - Bijlage</Text>
-          </View>
+          <PdfVoet links={footerLinks} rechts={`${footerRechts}  ·  Bijlage`} />
         </Page>
       )}
     </Document>
-  )
-}
-
-function Info({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.infoRow}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue}>{value}</Text>
-    </View>
   )
 }
 

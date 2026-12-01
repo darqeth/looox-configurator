@@ -2,6 +2,7 @@ import React from 'react'
 import { Svg, Rect, Path, Circle, Ellipse, Line, G, Text } from '@react-pdf/renderer'
 import { ConfigOptions } from './helpers'
 import { danishOvalPath } from '@/lib/danish-oval'
+import { FONT } from './stijl'
 
 // ─── Gedeelde PDF spiegel-preview ─────────────────────────────────────────────
 // Positie-specifieke verlichtingsweergave (boven/onder/links-rechts/rondom),
@@ -306,7 +307,7 @@ export function PdfMirrorPreview({ opts, width: configWidth, height: configHeigh
           const dim = { stroke: '#c9c6bf', strokeWidth: 0.5, strokeDasharray: '2 1.5' }
           const rightDim = SIZE + 12
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const T = (tx: number, ty: number, t: string) => (<Text {...{ x: tx, y: ty, textAnchor: 'middle', fontSize: 6.5, fill: '#222222', fontFamily: 'Helvetica-Bold' } as any}>{t}</Text>)
+          const T = (tx: number, ty: number, t: string) => (<Text {...{ x: tx, y: ty, textAnchor: 'middle', fontSize: 6.5, fill: '#222222', fontFamily: FONT, fontWeight: 600 } as any}>{t}</Text>)
           return (
             <>
               {/* Breedte / diameter (boven) */}
@@ -314,7 +315,7 @@ export function PdfMirrorPreview({ opts, width: configWidth, height: configHeigh
               <Line x1={rightW} y1={cy} x2={rightW} y2={-19} {...ext} />
               <Line x1={leftW} y1={-17} x2={rightW} y2={-17} {...dim} />
               <Rect x={cW - 14} y={-23.5} width={28} height={9} fill="#FFFFFF" />
-              {T(cW, -17, shape === 'luna' ? `${breedteCm} cm` : `⌀ ${breedteCm} cm`)}
+              {T(cW, -17, shape === 'luna' ? `${breedteCm} cm` : `Ø ${breedteCm} cm`)}
               {/* Breedte op meubel */}
               <Line x1={leftM} y1={svgTopCut} x2={leftM} y2={-6} {...ext} />
               <Line x1={rightM} y1={svgTopCut} x2={rightM} y2={-6} {...ext} />
@@ -343,9 +344,9 @@ export function PdfMirrorPreview({ opts, width: configWidth, height: configHeigh
         <Rect x={x} y={y} width={w} height={h} rx={2} fill="#F0F0F0" fillOpacity={0.6}
           stroke="#AAAAAA" strokeWidth="1.2" strokeDasharray="4 3" />
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        <Text {...{ x: cx, y: cy + 7, textAnchor: 'middle', fontSize: 22, fill: '#AAAAAA', fontFamily: 'Helvetica-Bold' } as any}>?</Text>
+        <Text {...{ x: cx, y: cy + 7, textAnchor: 'middle', fontSize: 22, fill: '#AAAAAA', fontFamily: FONT, fontWeight: 600 } as any}>?</Text>
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        <Text {...{ x: cx, y: y + h + 10, textAnchor: 'middle', fontSize: 6, fill: '#AAAAAA', fontFamily: 'Helvetica' } as any}>Op aanvraag</Text>
+        <Text {...{ x: cx, y: y + h + 10, textAnchor: 'middle', fontSize: 6, fill: '#AAAAAA', fontFamily: FONT } as any}>Op aanvraag</Text>
       </Svg>
     )
   }

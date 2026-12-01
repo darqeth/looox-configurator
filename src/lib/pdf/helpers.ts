@@ -123,9 +123,9 @@ export function formatDimensions(
   if (shape === 'organic') return opts.organicSizeKey ? formatOrganicSize(opts.organicSizeKey) : '—'
   if (shape === 'op-aanvraag') return width && height ? `B ${width} × H ${height} cm` : 'Op aanvraag'
   if (shape === 'sol') return opts.diameter
-    ? `⌀ ${opts.diameter} cm · meubel ${opts.solMeubelHoogte ?? '?'} cm · uitsteek ${opts.solOnderkant ?? '?'} cm` : '—'
+    ? `Ø ${opts.diameter} cm · meubel ${opts.solMeubelHoogte ?? '?'} cm · uitsteek ${opts.solOnderkant ?? '?'} cm` : '—'
   if (shape === 'luna') return opts.diameter
-    ? `⌀ ${opts.diameter} cm · meubel ${opts.lunaMeubelHoogte ?? '?'} cm · ${opts.lunaMuurZijde ?? 'links'} ${opts.lunaAfstand ?? '?'} cm · uitsteek ${opts.lunaOnderkant ?? '?'} cm` : '—'
+    ? `Ø ${opts.diameter} cm · meubel ${opts.lunaMeubelHoogte ?? '?'} cm · ${opts.lunaMuurZijde ?? 'links'} ${opts.lunaAfstand ?? '?'} cm · uitsteek ${opts.lunaOnderkant ?? '?'} cm` : '—'
   if (width && height) return `B ${width} × H ${height} cm`
   return '—'
 }
